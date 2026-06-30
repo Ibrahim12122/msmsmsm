@@ -1,0 +1,2216 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#120818;color:#f0e0ef;font-family:'Lato',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#120818}::-webkit-scrollbar-thumb{background:#c4507a;border-radius:4px}
+
+#sidenav{position:fixed;left:0;top:0;height:100%;width:64px;background:rgba(18,8,24,0.97);border-right:1px solid rgba(196,80,122,0.15);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;z-index:200;overflow-y:auto}
+.nav-btn{width:44px;min-height:44px;border-radius:12px;background:rgba(196,80,122,0.08);border:1px solid rgba(196,80,122,0.15);color:#a06888;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.25s;flex-direction:column;gap:2px;position:relative}
+.nav-btn:hover{background:rgba(196,80,122,0.2);border-color:#c4507a;color:#f472b6}
+.nav-btn.active{background:rgba(196,80,122,0.3);border-color:#c4507a;color:#f472b6}
+.nav-btn.locked{opacity:0.4;cursor:not-allowed}
+.nav-btn.locked:hover{background:rgba(196,80,122,0.08);border-color:rgba(196,80,122,0.15);color:#a06888}
+.nav-label{font-size:7px;letter-spacing:0.5px;text-transform:uppercase;color:inherit;line-height:1;text-align:center}
+.lock-icon{position:absolute;top:4px;right:4px;font-size:8px;opacity:0.7}
+
+#app{margin-left:64px;min-height:100vh}
+.page{display:none;min-height:100vh;padding:0}
+.page.active{display:block}
+
+#hearts-layer{position:fixed;top:0;left:64px;right:0;height:100%;pointer-events:none;z-index:1;overflow:hidden}
+.fheart{position:absolute;font-size:16px;opacity:0;animation:fh 7s ease-in-out infinite}
+@keyframes fh{0%{transform:translateY(0) rotate(-10deg);opacity:0}15%{opacity:0.6}85%{opacity:0.2}100%{transform:translateY(-130px) rotate(10deg);opacity:0}}
+
+/* UNLOCK SCREEN */
+.unlock-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center;background:radial-gradient(ellipse at center,#250a38 0%,#120818 70%)}
+.lock-emoji{font-size:64px;margin-bottom:24px;animation:lockWiggle 2s ease-in-out infinite}
+@keyframes lockWiggle{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.unlock-title{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,38px);color:#fff;margin-bottom:10px}
+.unlock-title em{color:#f472b6;font-style:italic}
+.unlock-hint{font-size:14px;color:#7c4a6a;margin-bottom:32px;line-height:1.6;max-width:400px}
+.unlock-input{width:100%;max-width:380px;background:rgba(196,80,122,0.08);border:1px solid rgba(196,80,122,0.3);border-radius:14px;padding:14px 20px;color:#fff;font-size:16px;font-family:'Lato',sans-serif;text-align:center;outline:none;transition:all 0.3s;margin-bottom:14px}
+.unlock-input:focus{border-color:#c4507a;background:rgba(196,80,122,0.15)}
+.unlock-btn{background:rgba(196,80,122,0.2);border:1px solid #c4507a;border-radius:50px;color:#f472b6;padding:12px 36px;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:'Lato',sans-serif;transition:all 0.3s}
+.unlock-btn:hover{background:rgba(196,80,122,0.4);transform:scale(1.03)}
+.unlock-msg{font-size:13px;margin-top:12px;min-height:20px;letter-spacing:1px}
+.unlock-msg.error{color:#f09090}
+.unlock-msg.success{color:#7ee8a0}
+.unlock-progress{display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap;justify-content:center}
+.up-dot{width:10px;height:10px;border-radius:50%;background:rgba(196,80,122,0.2);border:1px solid rgba(196,80,122,0.3);transition:all 0.4s}
+.up-dot.done{background:#c4507a;border-color:#f472b6;box-shadow:0 0 8px rgba(196,80,122,0.5)}
+
+/* GENERAL SECTIONS */
+.sec-label{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#c4507a;text-align:center;margin-bottom:14px}
+.sec-h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);color:#fff;text-align:center;margin-bottom:10px}
+.sec-h2 em{color:#f472b6;font-style:italic}
+.divider{width:50px;height:1px;background:#c4507a;margin:14px auto 36px;opacity:0.5}
+
+/* HERO */
+#p-hero{background:radial-gradient(ellipse at 50% 30%,#350f48 0%,#120818 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 40px}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(40px,7vw,80px);line-height:1.1;color:#fff;margin-bottom:10px}
+.hero-h1 span{color:#f472b6;font-style:italic}
+.big-heart{font-size:68px;display:block;margin:10px auto 20px;animation:hb 1.6s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}14%{transform:scale(1.18)}28%{transform:scale(1)}42%{transform:scale(1.1)}70%{transform:scale(1)}}
+
+/* STORY */
+#p-story{background:linear-gradient(180deg,#120818 0%,#1c0a28 50%,#120818 100%);padding:60px 40px}
+.timeline{max-width:640px;margin:0 auto;position:relative}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#c4507a;opacity:0.25;transform:translateX(-50%)}
+.tli{display:flex;align-items:flex-start;margin-bottom:40px;position:relative}
+.tli:nth-child(odd){flex-direction:row-reverse}
+.tl-c{width:44%;background:rgba(196,80,122,0.07);border:1px solid rgba(196,80,122,0.18);border-radius:16px;padding:16px 20px;transition:all 0.3s}
+.tl-c:hover{background:rgba(196,80,122,0.14);border-color:rgba(196,80,122,0.4);transform:scale(1.02)}
+.tli:nth-child(odd) .tl-c{margin-right:6%}
+.tli:nth-child(even) .tl-c{margin-left:6%}
+.tl-dot{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:12px;height:12px;background:#c4507a;border-radius:50%;border:3px solid #120818;box-shadow:0 0 8px rgba(196,80,122,0.5);z-index:2}
+.tl-date{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#c4507a;margin-bottom:5px}
+.tl-emoji{font-size:20px;margin-bottom:5px;display:block}
+.tl-h{font-family:'Playfair Display',serif;font-size:15px;color:#fff;margin-bottom:5px}
+.tl-p{font-size:12px;color:#a06888;line-height:1.6}
+
+/* LETTER */
+#p-letter{background:radial-gradient(ellipse at center,#250a38 0%,#120818 70%);padding:60px 40px;display:flex;flex-direction:column;align-items:center}
+.letter-wrap{max-width:620px;width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(196,80,122,0.2);border-radius:24px;padding:44px 48px;position:relative;overflow:hidden}
+.letter-wrap::before{content:'"';font-family:'Playfair Display',serif;font-size:180px;color:rgba(196,80,122,0.05);position:absolute;top:-30px;left:14px;line-height:1;pointer-events:none}
+.l-sal{font-family:'Playfair Display',serif;font-style:italic;font-size:24px;color:#f472b6;margin-bottom:22px}
+.l-body p{font-size:14px;color:#d4aac0;line-height:1.9;margin-bottom:16px;position:relative;z-index:1}
+.l-body p strong{color:#f5d0e5}
+.l-sign{font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:#f472b6;margin-top:28px;text-align:right}
+
+/* NAMES */
+#p-names{background:linear-gradient(180deg,#1c0a28,#120818);padding:60px 40px}
+.nn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;max-width:700px;margin:0 auto}
+.nn-card{background:rgba(196,80,122,0.07);border:1px solid rgba(196,80,122,0.18);border-radius:18px;padding:22px 14px;text-align:center;transition:all 0.3s;cursor:default}
+.nn-card:hover{background:rgba(196,80,122,0.18);transform:translateY(-4px);border-color:rgba(196,80,122,0.5)}
+.nn-em{font-size:30px;margin-bottom:8px;display:block}
+.nn-name{font-family:'Playfair Display',serif;font-size:18px;color:#f472b6;margin-bottom:5px}
+.nn-desc{font-size:12px;color:#7c4a6a;line-height:1.5}
+
+/* REASONS */
+#p-reasons{background:radial-gradient(ellipse at bottom,#2a0d38 0%,#120818 60%);padding:60px 40px}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;max-width:700px;margin:0 auto}
+.r-card{background:rgba(255,255,255,0.03);border:1px solid rgba(196,80,122,0.12);border-radius:18px;padding:22px 14px;text-align:center;transition:all 0.3s}
+.r-card:hover{background:rgba(196,80,122,0.12);border-color:#c4507a;transform:translateY(-4px)}
+.r-icon{font-size:32px;margin-bottom:10px;display:block}
+.r-title{font-family:'Playfair Display',serif;font-size:15px;color:#fff;margin-bottom:5px}
+.r-text{font-size:12px;color:#7c4a6a;line-height:1.6}
+
+/* GAMES */
+#p-games{background:linear-gradient(180deg,#120818,#1a0826);padding:60px 40px}
+.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:660px;margin:0 auto 32px}
+.game-card{background:rgba(196,80,122,0.07);border:1px solid rgba(196,80,122,0.2);border-radius:18px;padding:24px 20px;text-align:center;cursor:pointer;transition:all 0.3s}
+.game-card:hover{background:rgba(196,80,122,0.18);border-color:#c4507a;transform:translateY(-4px)}
+.gc-icon{font-size:40px;margin-bottom:10px;display:block}
+.gc-title{font-family:'Playfair Display',serif;font-size:17px;color:#fff;margin-bottom:5px}
+.gc-desc{font-size:12px;color:#7c4a6a;line-height:1.5}
+
+/* MODALS */
+.g-modal{display:none;position:fixed;inset:0;background:rgba(10,4,16,0.93);z-index:500;align-items:center;justify-content:center;padding:20px}
+.g-modal.open{display:flex}
+.g-box{background:#1a0826;border:1px solid rgba(196,80,122,0.3);border-radius:22px;padding:32px;max-width:540px;width:100%;max-height:88vh;overflow-y:auto;position:relative}
+.g-close{position:absolute;top:14px;right:14px;background:rgba(196,80,122,0.15);border:none;border-radius:50%;width:30px;height:30px;color:#f472b6;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.g-close:hover{background:rgba(196,80,122,0.3)}
+.g-title{font-family:'Playfair Display',serif;font-size:22px;color:#fff;text-align:center;margin-bottom:4px}
+.g-sub{font-size:12px;color:#7c4a6a;text-align:center;margin-bottom:24px;letter-spacing:1px}
+.gbtn{background:rgba(196,80,122,0.2);border:1px solid rgba(196,80,122,0.4);border-radius:10px;color:#f472b6;padding:9px 20px;font-size:13px;cursor:pointer;font-family:'Lato',sans-serif;transition:all 0.25s;margin:4px}
+.gbtn:hover{background:rgba(196,80,122,0.4);border-color:#c4507a}
+.gbtn.correct{background:rgba(60,180,90,0.2);border-color:#3cb45a;color:#7ee8a0}
+.gbtn.wrong{background:rgba(220,60,60,0.2);border-color:#dc3c3c;color:#f09090}
+.g-score{font-size:20px;font-weight:700;color:#f472b6;text-align:center;margin:10px 0}
+.g-msg{font-size:13px;color:#a06888;text-align:center;margin-bottom:14px;min-height:36px;line-height:1.5}
+.q-text{font-size:15px;color:#dbb8cc;text-align:center;margin-bottom:18px;line-height:1.5;min-height:44px}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 auto 16px;max-width:340px}
+.mem-card{aspect-ratio:1;border-radius:10px;background:rgba(196,80,122,0.15);border:1px solid rgba(196,80,122,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;transition:all 0.3s;user-select:none}
+.mem-card.flipped{background:rgba(196,80,122,0.3);border-color:#c4507a}
+.mem-card.matched{background:rgba(196,80,122,0.5);border-color:#f472b6;cursor:default}
+.mem-card .face{display:none}.mem-card.flipped .face,.mem-card.matched .face{display:block}
+.mem-card .back{font-size:18px}.mem-card.flipped .back,.mem-card.matched .back{display:none}
+.scramble-word{font-family:'Playfair Display',serif;font-size:32px;color:#f472b6;text-align:center;letter-spacing:6px;margin:12px 0;text-transform:uppercase}
+.sc-inp{width:100%;background:rgba(196,80,122,0.08);border:1px solid rgba(196,80,122,0.3);border-radius:10px;padding:10px 14px;color:#fff;font-size:16px;font-family:'Lato',sans-serif;text-align:center;outline:none;margin-bottom:10px;transition:border-color 0.3s}
+.sc-inp:focus{border-color:#c4507a}
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.spin-result{font-family:'Playfair Display',serif;font-size:17px;color:#f472b6;text-align:center;min-height:44px;line-height:1.4;font-style:italic}
+
+/* PHOTOS */
+#p-photos{background:linear-gradient(180deg,#120818,#1c0a28);padding:60px 40px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:660px;margin:0 auto}
+.photo-slot{aspect-ratio:1;border-radius:14px;border:2px dashed rgba(196,80,122,0.3);background:rgba(196,80,122,0.05);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden}
+.photo-slot:hover{border-color:#c4507a;background:rgba(196,80,122,0.12)}
+.photo-slot.filled{border-style:solid}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px}
+.photo-slot .uicon{font-size:26px;margin-bottom:6px}
+.photo-slot .utxt{font-size:10px;color:#7c4a6a;letter-spacing:1px;text-transform:uppercase}
+.photo-slot .ov{position:absolute;inset:0;background:rgba(18,8,24,0.55);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity 0.3s;font-size:10px;color:#fff;text-transform:uppercase;letter-spacing:1px}
+.photo-slot:hover .ov{opacity:1}
+.photo-slot .ov-btn{background:rgba(196,80,122,0.3);border:1px solid rgba(244,114,182,0.5);border-radius:20px;padding:4px 10px;font-size:9px;pointer-events:auto}
+.photo-slot .ov-btn:hover{background:rgba(196,80,122,0.55)}
+.photo-remove-btn{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(20,8,28,0.85);border:1px solid rgba(220,60,60,0.5);color:#f09090;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;opacity:0;transition:opacity 0.25s}
+.photo-slot:hover .photo-remove-btn{opacity:1}
+.cap-inp{width:100%;background:rgba(196,80,122,0.07);border:1px solid rgba(196,80,122,0.2);border-radius:7px;padding:6px 10px;color:#e8b4cc;font-size:11px;font-family:'Lato',sans-serif;text-align:center;outline:none;margin-top:6px;transition:border-color 0.3s}
+.cap-inp::placeholder{color:#5e3552}
+.cap-inp:focus{border-color:#c4507a}
+
+/* SONGS */
+#p-songs{background:linear-gradient(180deg,#120818,#1c0a28);padding:60px 40px;display:flex;flex-direction:column;align-items:center}
+.song-list{max-width:520px;width:100%}
+.song-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:rgba(196,80,122,0.07);border:1px solid rgba(196,80,122,0.15);margin-bottom:9px;transition:all 0.3s}
+.song-item:hover{background:rgba(196,80,122,0.15);border-color:rgba(196,80,122,0.4);transform:translateX(4px)}
+.song-num{font-size:11px;color:#5e3552;width:16px}
+.song-title{font-size:14px;color:#f0e0ef}
+.song-note{font-size:11px;color:#7c4a6a;margin-top:2px}
+
+/* COUNTDOWN */
+#p-countdown{background:radial-gradient(ellipse at center bottom,#2a0d38 0%,#120818 70%);padding:60px 40px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:480px;width:100%;margin:14px auto 6px}
+.cd-block{background:rgba(196,80,122,0.1);border:1px solid rgba(196,80,122,0.22);border-radius:16px;padding:20px 10px;text-align:center}
+.cd-num{font-family:'Playfair Display',serif;font-size:38px;color:#f472b6;line-height:1;display:block;font-weight:700}
+.cd-lbl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#7c4a6a;margin-top:5px;display:block}
+.cd-event{font-size:12px;color:#7c4a6a;margin-bottom:32px;letter-spacing:0.5px;text-align:center}
+
+/* WISH */
+#p-wish{background:radial-gradient(ellipse at center,#250a38 0%,#120818 70%);padding:60px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100vh}
+.wish-text{font-family:'Playfair Display',serif;font-size:clamp(15px,2.2vw,20px);color:#d4aac0;line-height:1.9;max-width:580px;margin-bottom:36px;font-style:italic}
+.wish-text em{color:#f472b6;font-weight:700;font-style:normal}
+.abtn{background:rgba(196,80,122,0.2);border:1px solid #c4507a;border-radius:50px;color:#f472b6;padding:12px 36px;font-size:13px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;font-family:'Lato',sans-serif;margin:6px}
+.abtn:hover{background:rgba(196,80,122,0.4);transform:scale(1.04)}
+.confetti-piece{position:fixed;top:-10px;opacity:0;animation:cffall linear forwards;z-index:9999;pointer-events:none;border-radius:2px}
+@keyframes cffall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* EDIT MODE */
+.edit-bar{background:rgba(196,80,122,0.12);border:1px solid rgba(196,80,122,0.3);border-radius:14px;padding:14px 20px;max-width:700px;margin:0 auto 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.edit-tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#f472b6}
+.e-field{background:rgba(196,80,122,0.08);border:1px solid rgba(196,80,122,0.25);border-radius:8px;padding:6px 10px;color:#f0e0ef;font-size:13px;font-family:'Lato',sans-serif;outline:none;transition:border-color 0.3s}
+.e-field:focus{border-color:#c4507a}
+.e-save{background:rgba(196,80,122,0.25);border:1px solid #c4507a;border-radius:8px;color:#f472b6;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'Lato',sans-serif;transition:all 0.25s}
+.e-save:hover{background:rgba(196,80,122,0.45)}
+.e-section{background:rgba(196,80,122,0.05);border:1px solid rgba(196,80,122,0.15);border-radius:12px;padding:16px;margin-bottom:16px;max-width:700px;margin-left:auto;margin-right:auto}
+.e-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.e-label{font-size:11px;color:#7c4a6a;letter-spacing:1px;min-width:100px}
+.e-textarea{width:100%;background:rgba(196,80,122,0.08);border:1px solid rgba(196,80,122,0.2);border-radius:8px;padding:8px 12px;color:#f0e0ef;font-size:13px;font-family:'Lato',sans-serif;outline:none;resize:vertical;min-height:70px;transition:border-color 0.3s}
+.e-textarea:focus{border-color:#c4507a}
+#edit-panel{display:none;padding:60px 40px;background:#120818;min-height:100vh}
+.edit-section-title{font-family:'Playfair Display',serif;font-size:18px;color:#f472b6;margin-bottom:14px;margin-top:24px}
+
+/* ADMIN NAV BTN */
+#admin-btn{margin-top:auto;width:44px;height:44px;border-radius:12px;background:rgba(196,80,122,0.05);border:1px solid rgba(196,80,122,0.1);color:#3d1a32;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.25s;flex-direction:column;gap:2px}
+#admin-btn:hover{color:#7c4a6a;border-color:rgba(196,80,122,0.25)}
+
+input[type="file"]{display:none}
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.55s ease,transform 0.55s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+footer{text-align:center;padding:28px;background:#080510;border-top:1px solid rgba(196,80,122,0.1);margin-left:64px}
+.ft{font-size:11px;color:#3d1a32;letter-spacing:2px;text-transform:uppercase}
+.fhrt{color:#c4507a;margin:0 4px;animation:hb 1.5s ease-in-out infinite;display:inline-block}
+
+/* ===== CUTE ADDITIONS ===== */
+
+/* Star cursor trail */
+.star-trail{position:fixed;pointer-events:none;z-index:9998;font-size:14px;animation:starFade 0.8s ease-out forwards}
+@keyframes starFade{0%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(0.3) translateY(-20px)}}
+
+/* Hero love tooltip */
+.heart-tooltip{position:absolute;background:rgba(30,10,40,0.97);border:1px solid rgba(196,80,122,0.5);border-radius:16px;padding:10px 18px;font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:#f5d0e5;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.35s,transform 0.35s;transform:translateY(10px) scale(0.95);z-index:100;box-shadow:0 4px 24px rgba(196,80,122,0.25)}
+.heart-tooltip.show{opacity:1;transform:translateY(0) scale(1)}
+.heart-wrap{position:relative;display:inline-block;cursor:pointer}
+
+/* Sparkle ribbon banner */
+#cute-ribbon{position:relative;width:100%;max-width:520px;margin:0 auto 28px;padding:10px 24px;border-radius:40px;background:linear-gradient(90deg,rgba(196,80,122,0.12),rgba(244,114,182,0.18),rgba(196,80,122,0.12));border:1px solid rgba(244,114,182,0.3);text-align:center;font-size:12px;letter-spacing:2px;color:#f5d0e5;overflow:hidden;animation:ribbonShimmer 3s ease-in-out infinite}
+#cute-ribbon span{position:relative;z-index:1}
+#cute-ribbon::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent);animation:ribbonGloss 2.5s linear infinite}
+@keyframes ribbonGloss{0%{left:-100%}100%{left:200%}}
+@keyframes ribbonShimmer{0%,100%{box-shadow:0 0 10px rgba(196,80,122,0.15)}50%{box-shadow:0 0 22px rgba(196,80,122,0.35)}}
+
+/* Floating sparkle stars on hero */
+.hero-sparkle{position:absolute;pointer-events:none;font-size:16px;animation:sparkleDrift linear infinite}
+@keyframes sparkleDrift{0%{transform:translateY(0) rotate(0deg) scale(0.8);opacity:0}10%{opacity:0.8}90%{opacity:0.4}100%{transform:translateY(-120px) rotate(360deg) scale(1.2);opacity:0}}
+
+/* Glowing countdown numbers */
+@keyframes cdPulse{0%,100%{text-shadow:0 0 6px rgba(244,114,182,0.4)}50%{text-shadow:0 0 20px rgba(244,114,182,0.9),0 0 40px rgba(196,80,122,0.4)}}
+.cd-num{animation:cdPulse 1.6s ease-in-out infinite, hb 1.6s ease-in-out infinite !important}
+
+/* Love note pop toast */
+#love-toast{position:fixed;bottom:28px;right:28px;background:rgba(30,8,42,0.97);border:1px solid rgba(196,80,122,0.45);border-radius:18px;padding:14px 22px;max-width:260px;font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:#f5d0e5;z-index:9000;opacity:0;transform:translateY(20px) scale(0.95);transition:all 0.45s cubic-bezier(.34,1.56,.64,1);pointer-events:none;line-height:1.6;box-shadow:0 8px 32px rgba(196,80,122,0.25)}
+#love-toast.show{opacity:1;transform:translateY(0) scale(1)}
+#love-toast-close{display:block;text-align:right;margin-top:8px;font-family:'Lato',sans-serif;font-size:11px;color:#c4507a;cursor:pointer;pointer-events:all;letter-spacing:1px;font-style:normal}
+
+/* Reaction bar on letter */
+#letter-reactions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.react-btn{background:rgba(196,80,122,0.08);border:1px solid rgba(196,80,122,0.2);border-radius:50px;padding:8px 16px;font-size:14px;cursor:pointer;color:#f0e0ef;transition:all 0.25s;position:relative;overflow:hidden}
+.react-btn:hover{background:rgba(196,80,122,0.22);border-color:#c4507a;transform:scale(1.08)}
+.react-btn.popped{animation:reactPop 0.45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes reactPop{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+.react-count{font-size:12px;color:#c4507a;margin-left:4px}
+
+/* Floating heart on click anywhere */
+.click-heart{position:fixed;pointer-events:none;z-index:9997;font-size:22px;animation:clickHeartFly 1s ease-out forwards}
+@keyframes clickHeartFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(0.5)}}
+
+/* Typing animation on hero subtitle */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.typing-cursor{animation:blink 1s step-end infinite;color:#f472b6}
+
+/* Card shuffle pop */
+@keyframes popIn{0%{opacity:0.3;transform:scale(0.92)}100%{opacity:1;transform:scale(1)}}
+
+/* Global ambient toggle */
+#global-ambient-toggle{position:fixed;bottom:28px;left:84px;width:46px;height:46px;border-radius:50%;background:rgba(30,8,42,0.9);border:1px solid rgba(196,80,122,0.4);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;z-index:8500;transition:all 0.3s;box-shadow:0 4px 18px rgba(196,80,122,0.25)}
+#global-ambient-toggle:hover{background:rgba(196,80,122,0.25);transform:scale(1.08)}
+#global-ambient-toggle.playing{animation:ambientPulse 2.4s ease-in-out infinite;border-color:#f472b6}
+@keyframes ambientPulse{0%,100%{box-shadow:0 0 10px rgba(244,114,182,0.25)}50%{box-shadow:0 0 22px rgba(244,114,182,0.55)}}
+@media (max-width:600px){#global-ambient-toggle{left:auto;right:16px;bottom:16px}}
+</style>
+
+<div id="hearts-layer"></div>
+
+<!-- Global ambient music toggle (visible on every page, starting with Home) -->
+<div id="global-ambient-toggle" onclick="toggleAmbient()" title="Soft ambient music">
+  <span id="global-ambient-icon">🌙</span>
+</div>
+
+<!-- Love Toast -->
+<div id="love-toast">
+  <span id="love-toast-msg"></span>
+  <span id="love-toast-close" onclick="document.getElementById('love-toast').classList.remove('show')">✕ close</span>
+</div>
+
+<nav id="sidenav">
+  <button class="nav-btn active" onclick="showPage('hero',this)" title="Home">🏠<span class="nav-label">Home</span></button>
+  <button class="nav-btn locked" id="nb-story" onclick="tryNav('story',this)" title="Our Story">📖<span class="nav-label">Story</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-letter" onclick="tryNav('letter',this)" title="Letter">💌<span class="nav-label">Letter</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-names" onclick="tryNav('names',this)" title="Names">🏷️<span class="nav-label">Names</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-reasons" onclick="tryNav('reasons',this)" title="Love">💜<span class="nav-label">Love</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-games" onclick="tryNav('games',this)" title="Games">🎮<span class="nav-label">Games</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-photos" onclick="tryNav('photos',this)" title="Photos">📷<span class="nav-label">Photos</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-songs" onclick="tryNav('songs',this)" title="Songs">🎵<span class="nav-label">Songs</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-countdown" onclick="tryNav('countdown',this)" title="Timer">⏳<span class="nav-label">Timer</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-jokes" onclick="tryNav('jokes',this)" title="Inside Jokes">😂<span class="nav-label">Jokes</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-promises" onclick="tryNav('promises',this)" title="Promises">🤞<span class="nav-label">Vows</span><span class="lock-icon">🔒</span></button>
+  <button class="nav-btn locked" id="nb-wish" onclick="tryNav('wish',this)" title="Wish">🎂<span class="nav-label">Wish</span><span class="lock-icon">🔒</span></button>
+  <button id="admin-btn" onclick="openAdmin()" title="Edit mode">⚙️<span class="nav-label" style="font-size:7px;color:inherit">Edit</span></button>
+</nav>
+
+<div id="app">
+
+<!-- HERO -->
+<div id="p-hero" class="page active">
+  <div style="text-align:center;padding:60px 40px">
+    <div id="cute-ribbon"><span>✨ Made with 🩷 just for you, Sajni ✨</span></div>
+    <p style="font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#c4507a;margin-bottom:18px">✦ a love story ✦</p>
+    <h1 class="hero-h1">Happy Birthday,<br><span id="e-hero-name">Mutahara</span></h1>
+    <p style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#a06888;margin-bottom:8px">my sajni • my kharboozi • my dopamine</p>
+    <div class="heart-wrap" id="heartWrap" style="display:inline-block;position:relative">
+      <span class="big-heart" id="bigHeart">🩷</span>
+      <div class="heart-tooltip" id="heartTooltip">that's what you do to him, every single day 🩷</div>
+    </div>
+    <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:#dbb8cc;margin-bottom:32px" id="e-hero-sub">From your Jahil, Ibrahim — with everything he has.</p>
+    <button class="abtn" onclick="tryNav('story',document.getElementById('nb-story'))">Begin Our Story 📖</button>
+    <p style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3d1a32;margin-top:32px;animation:pulse 2s ease-in-out infinite">↓ unlock each chapter ↓</p>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="p-story" class="page">
+  <div id="unlock-story" class="unlock-screen">
+    <div class="unlock-progress" id="prog-story"></div>
+    <div class="lock-emoji">📖</div>
+    <h2 class="unlock-title">Unlock <em>Our Story</em></h2>
+    <p class="unlock-hint" id="hint-story">Type the phrase below to unlock this chapter 🩷</p>
+    <input class="unlock-input" id="inp-story" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('story')">
+    <button class="unlock-btn" onclick="checkUnlock('story')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-story"></p>
+  </div>
+  <div id="content-story" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ how it all began ✦</p>
+    <h2 class="sec-h2 fade-in">Our <em>Story</em></h2>
+    <div class="divider fade-in"></div>
+    <div class="timeline fade-in" id="storyTimelineEl"></div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('letter')">Next: Love Letter 💌</button></div>
+  </div>
+</div>
+
+<!-- LETTER -->
+<div id="p-letter" class="page">
+  <div id="unlock-letter" class="unlock-screen">
+    <div class="unlock-progress" id="prog-letter"></div>
+    <div class="lock-emoji">💌</div>
+    <h2 class="unlock-title">Unlock the <em>Love Letter</em></h2>
+    <p class="unlock-hint" id="hint-letter">He wrote this for you. Prove you deserve it 😏</p>
+    <input class="unlock-input" id="inp-letter" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('letter')">
+    <button class="unlock-btn" onclick="checkUnlock('letter')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-letter"></p>
+  </div>
+  <div id="content-letter" style="display:none;padding:60px 40px;display:none;flex-direction:column;align-items:center">
+    <p class="sec-label fade-in">✦ from him to her ✦</p>
+    <h2 class="sec-h2 fade-in">A <em>Love Letter</em></h2>
+    <div class="divider fade-in"></div>
+    <div class="letter-wrap fade-in">
+      <p class="l-sal">My dearest Sajni,</p>
+      <div class="l-body" id="letter-body">
+        <p>I remember the first time I heard your voice — 9th December 2023 — you were struggling with accounting and I was pretending to be patient while completely losing my mind. You were "dumb," I said. What I meant was: you were already everything.</p>
+        <p>Ramadan came, and the whole group chat was just background noise. It was only ever you and me. All day, every day, like the world had quietly arranged itself around the two of us. I don't know when I fell. I just know that by <strong>12th May 2024</strong>, I was already too far gone to pretend otherwise.</p>
+        <p>You said no. And I know that was right for you at the time. But you never left. We kept talking — morning to night — and I think that says more about us than anything ever could. Some people aren't meant to disappear from each other's lives, no matter how hard circumstances try.</p>
+        <p>On my birthday — <strong>14th September</strong> — you surprised me. We weren't even together yet. And I gave you a flower, because what else do you give to someone who already feels like home? That day broke something open in me that I couldn't close again.</p>
+        <p>BDC Sportsfest. Finally in the same space as you. Then <strong>13th December 2024</strong> — the day you became mine officially. Every stupid argument, every "shutuppp" (three p's, yes, I count them), every long day of talking — it all led here.</p>
+        <p>I love your eyes. I love your cheeks. I love that <strong>fake dimple</strong> you insist isn't real — it absolutely is, and it is one of my favourite things in this entire world. I love your smile, your lips, and yes — your kharboozi self (you know exactly what that means).</p>
+        <p>I love that you control my anger before I even notice it rising. I love that your humour is genuinely not funny — and I laugh every single time. I love that you're not always expressive, but <em>teri hay par meri hay</em>. That is everything.</p>
+        <p>Coffee at every hour. Songs on repeat. Heads resting close. You, always you. I cannot stop thinking about you. Not for a single minute.</p>
+      </div>
+      <p class="l-sign">— Your Jahil, Ibrahim 🩷</p>
+      <div id="letter-reactions">
+        <button class="react-btn" onclick="reactLetter(this,'🩷')">🩷 <span class="react-count">0</span></button>
+        <button class="react-btn" onclick="reactLetter(this,'😭')">😭 <span class="react-count">0</span></button>
+        <button class="react-btn" onclick="reactLetter(this,'☕')">☕ <span class="react-count">0</span></button>
+        <button class="react-btn" onclick="reactLetter(this,'✨')">✨ <span class="react-count">0</span></button>
+        <button class="react-btn" onclick="reactLetter(this,'🫧')">🫧 <span class="react-count">0</span></button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('names')">Next: Her Names 🏷️</button></div>
+  </div>
+</div>
+
+<!-- NAMES -->
+<div id="p-names" class="page">
+  <div id="unlock-names" class="unlock-screen">
+    <div class="unlock-progress" id="prog-names"></div>
+    <div class="lock-emoji">🏷️</div>
+    <h2 class="unlock-title">Unlock <em>Her Names</em></h2>
+    <p class="unlock-hint" id="hint-names">He has so many names for you. Unlock them.</p>
+    <input class="unlock-input" id="inp-names" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('names')">
+    <button class="unlock-btn" onclick="checkUnlock('names')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-names"></p>
+  </div>
+  <div id="content-names" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ what he calls her ✦</p>
+    <h2 class="sec-h2 fade-in">Her <em>Many Names</em></h2>
+    <div class="divider fade-in"></div>
+    <div class="nn-grid fade-in" id="namesGridEl"></div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('reasons')">Next: Why You 💜</button></div>
+  </div>
+</div>
+
+<!-- REASONS -->
+<div id="p-reasons" class="page">
+  <div id="unlock-reasons" class="unlock-screen">
+    <div class="unlock-progress" id="prog-reasons"></div>
+    <div class="lock-emoji">💜</div>
+    <h2 class="unlock-title">Unlock <em>Why You</em></h2>
+    <p class="unlock-hint" id="hint-reasons">The reasons he loves you. Type to find out.</p>
+    <input class="unlock-input" id="inp-reasons" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('reasons')">
+    <button class="unlock-btn" onclick="checkUnlock('reasons')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-reasons"></p>
+  </div>
+  <div id="content-reasons" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ his favourite things ✦</p>
+    <h2 class="sec-h2 fade-in">Why <em>You</em></h2>
+    <div class="divider fade-in"></div>
+    <div class="rg fade-in" id="reasonsGridEl"></div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('games')">Next: Games 🎮</button></div>
+  </div>
+</div>
+
+<!-- GAMES -->
+<div id="p-games" class="page">
+  <div id="unlock-games" class="unlock-screen">
+    <div class="unlock-progress" id="prog-games"></div>
+    <div class="lock-emoji">🎮</div>
+    <h2 class="unlock-title">Unlock <em>Games</em></h2>
+    <p class="unlock-hint" id="hint-games">Ready to play? Prove it.</p>
+    <input class="unlock-input" id="inp-games" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('games')">
+    <button class="unlock-btn" onclick="checkUnlock('games')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-games"></p>
+  </div>
+  <div id="content-games" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ let's play ✦</p>
+    <h2 class="sec-h2 fade-in">Our <em>Games</em></h2>
+    <div class="divider fade-in"></div>
+    <div class="games-grid fade-in">
+      <div class="game-card" onclick="openGame('quiz')"><span class="gc-icon">💭</span><h3 class="gc-title">Love Quiz</h3><p class="gc-desc">How well do you know your Jahil? Answer 8 questions about your story!</p></div>
+      <div class="game-card" onclick="openGame('memory')"><span class="gc-icon">🃏</span><h3 class="gc-title">Memory Match</h3><p class="gc-desc">Flip cards and match the pairs. Love-themed memory game!</p></div>
+      <div class="game-card" onclick="openGame('scramble')"><span class="gc-icon">🔤</span><h3 class="gc-title">Word Scramble</h3><p class="gc-desc">Unscramble words from your story. How fast can you go?</p></div>
+      <div class="game-card" onclick="openGame('wheel')"><span class="gc-icon">🎡</span><h3 class="gc-title">Spin the Wheel</h3><p class="gc-desc">Spin to give Ibrahim a dare. He has to do it! 😂</p></div>
+      <div class="game-card" onclick="openGame('lyric')"><span class="gc-icon">🎤</span><h3 class="gc-title">Finish the Lyric</h3><p class="gc-desc">Type the next line of your songs. How well do you know them?</p></div>
+      <div class="game-card" onclick="openGame('thisorthat')"><span class="gc-icon">⚖️</span><h3 class="gc-title">This or That</h3><p class="gc-desc">Rapid-fire picks about you two. Get a compatibility card at the end!</p></div>
+      <div class="game-card" onclick="openGame('timeline')"><span class="gc-icon">🗓️</span><h3 class="gc-title">Timeline Sort</h3><p class="gc-desc">Drag your story's milestones into the right order!</p></div>
+    </div>
+    <div style="text-align:center;margin-top:16px"><button class="abtn" onclick="autoUnlockAndGo('photos')">Next: Our Photos 📷</button></div>
+  </div>
+</div>
+
+<!-- PHOTOS -->
+<div id="p-photos" class="page">
+  <div id="unlock-photos" class="unlock-screen">
+    <div class="unlock-progress" id="prog-photos"></div>
+    <div class="lock-emoji">📷</div>
+    <h2 class="unlock-title">Unlock <em>Our Memories</em></h2>
+    <p class="unlock-hint" id="hint-photos">Every picture tells a story. Unlock yours.</p>
+    <input class="unlock-input" id="inp-photos" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('photos')">
+    <button class="unlock-btn" onclick="checkUnlock('photos')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-photos"></p>
+  </div>
+  <div id="content-photos" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ our memories ✦</p>
+    <h2 class="sec-h2 fade-in">Our <em>Moments</em></h2>
+    <div class="divider fade-in"></div>
+    <p style="font-size:13px;color:#7c4a6a;text-align:center;margin-bottom:10px;max-width:460px;margin-left:auto;margin-right:auto" class="fade-in">Click any frame to add a photo, click a filled photo to view it big, or add a caption underneath 🩷</p>
+    <div class="fade-in" style="text-align:center;margin-bottom:24px">
+      <button class="abtn" style="padding:8px 22px;font-size:11px" onclick="addPhotoSlot()">➕ Add Another Photo</button>
+    </div>
+    <div class="photo-grid fade-in" id="photoGrid"></div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('songs')">Next: Our Songs 🎵</button></div>
+  </div>
+</div>
+
+<!-- PHOTO LIGHTBOX -->
+<div id="photo-lightbox" style="display:none;position:fixed;inset:0;background:rgba(8,3,12,0.96);z-index:9500;align-items:center;justify-content:center;padding:20px;flex-direction:column" onclick="if(event.target.id==='photo-lightbox')closeLightbox()">
+  <button onclick="closeLightbox()" style="position:absolute;top:18px;right:18px;background:rgba(196,80,122,0.2);border:1px solid rgba(196,80,122,0.4);border-radius:50%;width:38px;height:38px;color:#f472b6;font-size:18px;cursor:pointer">✕</button>
+  <img id="lightbox-img" style="max-width:90vw;max-height:75vh;border-radius:16px;box-shadow:0 10px 50px rgba(0,0,0,0.6)">
+  <p id="lightbox-caption" style="font-family:'Playfair Display',serif;font-style:italic;font-size:16px;color:#f5d0e5;margin-top:18px;text-align:center;max-width:560px"></p>
+</div>
+
+<!-- SONGS -->
+<div id="p-songs" class="page">
+  <div id="unlock-songs" class="unlock-screen">
+    <div class="unlock-progress" id="prog-songs"></div>
+    <div class="lock-emoji">🎵</div>
+    <h2 class="unlock-title">Unlock <em>Our Playlist</em></h2>
+    <p class="unlock-hint" id="hint-songs">Songs that are only yours. Type to hear them.</p>
+    <input class="unlock-input" id="inp-songs" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('songs')">
+    <button class="unlock-btn" onclick="checkUnlock('songs')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-songs"></p>
+  </div>
+  <div id="content-songs" style="display:none;padding:60px 40px;display:none;flex-direction:column;align-items:center">
+    <p class="sec-label fade-in">✦ songs that are ours ✦</p>
+    <h2 class="sec-h2 fade-in">Our <em>Playlist</em></h2>
+    <div class="divider fade-in"></div>
+    <div class="fade-in" style="margin-bottom:20px;text-align:center">
+      <button class="abtn" id="ambient-toggle-btn" onclick="toggleAmbient()" style="padding:9px 24px;font-size:11px">🌙 Play Soft Ambience</button>
+      <p style="font-size:10px;color:#5e3552;margin-top:6px;letter-spacing:0.5px">A gentle background mood — separate from the songs below 🩷</p>
+    </div>
+    <p style="font-size:12px;color:#7c4a6a;text-align:center;margin-bottom:20px;max-width:460px" class="fade-in">🎵 Tap a song to play it right here on the page 🩷</p>
+    <div class="song-list fade-in" style="max-width:520px;width:100%" id="songListEl">
+
+      <div class="song-item" id="scard-s1" style="flex-direction:column;align-items:flex-start;gap:10px;cursor:pointer" onclick="openSong('s1')">
+        <div style="display:flex;align-items:center;gap:12px;width:100%">
+          <span class="song-num">01</span>
+          <div style="flex:1"><p class="song-title" id="stitle-s1">Dooron Dooron</p><p class="song-note" id="snote-s1">The one playing when heads were close. Our song.</p></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <button style="background:rgba(196,80,122,0.2);border:1px solid #c4507a;border-radius:50%;width:40px;height:40px;color:#f472b6;font-size:18px;cursor:pointer;flex-shrink:0;transition:all 0.2s" id="btn-s1" onmouseenter="this.style.background='rgba(196,80,122,0.4)'" onmouseleave="this.style.background='rgba(196,80,122,0.2)'">▶</button>
+            <span style="font-size:9px;color:#5e3552;letter-spacing:0.5px">Play</span>
+          </div>
+        </div>
+        <div id="swave-s1" style="display:none;width:100%;height:4px;background:rgba(196,80,122,0.15);border-radius:4px;overflow:hidden;cursor:pointer" onclick="event.stopPropagation();seekSong(event,'s1')">
+          <div style="height:100%;width:0%;background:linear-gradient(90deg,#c4507a,#f472b6);border-radius:4px" id="sprog-s1"></div>
+        </div>
+      </div>
+
+      <div class="song-item" id="scard-s2" style="flex-direction:column;align-items:flex-start;gap:10px;cursor:pointer" onclick="openSong('s2')">
+        <div style="display:flex;align-items:center;gap:12px;width:100%">
+          <span class="song-num">02</span>
+          <div style="flex:1"><p class="song-title" id="stitle-s2">Dil Nu</p><p class="song-note" id="snote-s2">Playing softly in the coffee shop. Forever ours.</p></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <button style="background:rgba(196,80,122,0.2);border:1px solid #c4507a;border-radius:50%;width:40px;height:40px;color:#f472b6;font-size:18px;cursor:pointer;flex-shrink:0;transition:all 0.2s" id="btn-s2" onmouseenter="this.style.background='rgba(196,80,122,0.4)'" onmouseleave="this.style.background='rgba(196,80,122,0.2)'">▶</button>
+            <span style="font-size:9px;color:#5e3552;letter-spacing:0.5px">Play</span>
+          </div>
+        </div>
+        <div id="swave-s2" style="display:none;width:100%;height:4px;background:rgba(196,80,122,0.15);border-radius:4px;overflow:hidden;cursor:pointer" onclick="event.stopPropagation();seekSong(event,'s2')">
+          <div style="height:100%;width:0%;background:linear-gradient(90deg,#c4507a,#f472b6);border-radius:4px" id="sprog-s2"></div>
+        </div>
+      </div>
+
+      <div class="song-item" id="scard-s3" style="flex-direction:column;align-items:flex-start;gap:10px;cursor:pointer" onclick="openSong('s3')">
+        <div style="display:flex;align-items:center;gap:12px;width:100%">
+          <span class="song-num">03</span>
+          <div style="flex:1"><p class="song-title" id="stitle-s3">Sajni</p><p class="song-note" id="snote-s3">Because that's what she is to him. Always.</p></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <button style="background:rgba(196,80,122,0.2);border:1px solid #c4507a;border-radius:50%;width:40px;height:40px;color:#f472b6;font-size:18px;cursor:pointer;flex-shrink:0;transition:all 0.2s" id="btn-s3" onmouseenter="this.style.background='rgba(196,80,122,0.4)'" onmouseleave="this.style.background='rgba(196,80,122,0.2)'">▶</button>
+            <span style="font-size:9px;color:#5e3552;letter-spacing:0.5px">Play</span>
+          </div>
+        </div>
+        <div id="swave-s3" style="display:none;width:100%;height:4px;background:rgba(196,80,122,0.15);border-radius:4px;overflow:hidden;cursor:pointer" onclick="event.stopPropagation();seekSong(event,'s3')">
+          <div style="height:100%;width:0%;background:linear-gradient(90deg,#c4507a,#f472b6);border-radius:4px" id="sprog-s3"></div>
+        </div>
+      </div>
+
+      <div class="song-item" id="scard-s4" style="flex-direction:column;align-items:flex-start;gap:10px;cursor:pointer" onclick="openSong('s4')">
+        <div style="display:flex;align-items:center;gap:12px;width:100%">
+          <span class="song-num">04</span>
+          <div style="flex:1"><p class="song-title" id="stitle-s4">Add a Song</p><p class="song-note" id="snote-s4">Set a 4th song in Edit Mode 🎵</p></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <button style="background:rgba(196,80,122,0.1);border:1px solid rgba(196,80,122,0.3);border-radius:50%;width:40px;height:40px;color:#7c4a6a;font-size:18px;cursor:pointer;flex-shrink:0" id="btn-s4">+</button>
+            <span style="font-size:9px;color:#5e3552;letter-spacing:0.5px">Play</span>
+          </div>
+        </div>
+        <div id="swave-s4" style="display:none;width:100%;height:4px;background:rgba(196,80,122,0.15);border-radius:4px;overflow:hidden;cursor:pointer" onclick="event.stopPropagation();seekSong(event,'s4')">
+          <div style="height:100%;width:0%;background:linear-gradient(90deg,#c4507a,#f472b6);border-radius:4px" id="sprog-s4"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Now playing bar with real embedded player -->
+    <div id="now-playing-bar" style="display:none;max-width:520px;width:100%;margin-top:16px;background:rgba(196,80,122,0.1);border:1px solid rgba(196,80,122,0.3);border-radius:16px;padding:14px 18px;text-align:center">
+      <p style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c4507a;margin-bottom:4px">♫ now playing</p>
+      <p id="now-playing-title" style="font-family:'Playfair Display',serif;font-style:italic;font-size:16px;color:#f5d0e5;margin-bottom:10px"></p>
+      <div id="yt-player-mount" style="width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"></div>
+      <a id="now-playing-fallback" href="#" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:10px;color:#c4507a;letter-spacing:0.5px;text-decoration:underline">Trouble playing? Open on YouTube ↗</a>
+    </div>
+
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('countdown')">Next: Time Together ⏳</button></div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="p-countdown" class="page">
+  <div id="unlock-countdown" class="unlock-screen">
+    <div class="unlock-progress" id="prog-countdown"></div>
+    <div class="lock-emoji">⏳</div>
+    <h2 class="unlock-title">Unlock <em>Time Together</em></h2>
+    <p class="unlock-hint" id="hint-countdown">Every second with you counts. Unlock them all.</p>
+    <input class="unlock-input" id="inp-countdown" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('countdown')">
+    <button class="unlock-btn" onclick="checkUnlock('countdown')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-countdown"></p>
+  </div>
+  <div id="content-countdown" style="display:none;padding:60px 40px;display:none;flex-direction:column;align-items:center">
+    <p class="sec-label fade-in">✦ counting every second ✦</p>
+    <h2 class="sec-h2 fade-in">Time <em>Together</em></h2>
+    <div class="divider fade-in"></div>
+    <div style="width:100%;max-width:540px" class="fade-in">
+      <p style="text-align:center;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c4507a;margin-bottom:12px">Together since</p>
+      <div class="cd-grid" id="cd-together"></div>
+      <p class="cd-event" id="cd-event-together">13 December 2024 — the day it became official 🩷</p>
+      <p style="text-align:center;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c4507a;margin-bottom:12px">Days since first call</p>
+      <div class="cd-grid" id="cd-first"></div>
+      <p class="cd-event" id="cd-event-first">9 December 2023 — the accounting lesson that started everything 📖</p>
+      <p style="text-align:center;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c4507a;margin-bottom:12px">Until next birthday</p>
+      <div class="cd-grid" id="cd-bday"></div>
+      <p class="cd-event" id="cd-event-bday">Already planning to make it even more special 🎂</p>
+    </div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('jokes')">Next: Inside Jokes 😂</button></div>
+  </div>
+</div>
+
+<!-- INSIDE JOKES -->
+<div id="p-jokes" class="page">
+  <div id="unlock-jokes" class="unlock-screen">
+    <div class="unlock-progress" id="prog-jokes"></div>
+    <div class="lock-emoji">😂</div>
+    <h2 class="unlock-title">Unlock <em>Inside Jokes</em></h2>
+    <p class="unlock-hint" id="hint-jokes">Type the word he'd use to call out something silly 😂</p>
+    <input class="unlock-input" id="inp-jokes" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('jokes')">
+    <button class="unlock-btn" onclick="checkUnlock('jokes')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-jokes"></p>
+  </div>
+  <div id="content-jokes" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ only we'd get this ✦</p>
+    <h2 class="sec-h2 fade-in">Inside <em>Jokes</em></h2>
+    <div class="divider fade-in"></div>
+    <p style="font-size:13px;color:#7c4a6a;text-align:center;margin-bottom:24px;max-width:460px;margin-left:auto;margin-right:auto" class="fade-in">Click 🔀 Shuffle to mix these up, or open Edit Mode to write your real ones 🩷</p>
+    <div style="text-align:center;margin-bottom:20px" class="fade-in"><button class="abtn" style="padding:8px 22px;font-size:11px" onclick="shuffleGrid('jokesGrid')">🔀 Shuffle</button></div>
+    <div class="nn-grid fade-in" id="jokesGrid">
+      <div class="nn-card" data-card="j1"><span class="nn-em">😂</span><p class="nn-name" id="joke-name-j1">Joke One</p><p class="nn-desc" id="joke-desc-j1">Tap Edit Mode to add your first inside joke here 🩷</p></div>
+      <div class="nn-card" data-card="j2"><span class="nn-em">🤭</span><p class="nn-name" id="joke-name-j2">Joke Two</p><p class="nn-desc" id="joke-desc-j2">Tap Edit Mode to add your second inside joke here 🩷</p></div>
+      <div class="nn-card" data-card="j3"><span class="nn-em">😆</span><p class="nn-name" id="joke-name-j3">Joke Three</p><p class="nn-desc" id="joke-desc-j3">Tap Edit Mode to add your third inside joke here 🩷</p></div>
+      <div class="nn-card" data-card="j4"><span class="nn-em">🫢</span><p class="nn-name" id="joke-name-j4">Joke Four</p><p class="nn-desc" id="joke-desc-j4">Tap Edit Mode to add your fourth inside joke here 🩷</p></div>
+      <div class="nn-card" data-card="j5"><span class="nn-em">😝</span><p class="nn-name" id="joke-name-j5">Joke Five</p><p class="nn-desc" id="joke-desc-j5">Tap Edit Mode to add your fifth inside joke here 🩷</p></div>
+      <div class="nn-card" data-card="j6"><span class="nn-em">🤣</span><p class="nn-name" id="joke-name-j6">Joke Six</p><p class="nn-desc" id="joke-desc-j6">Tap Edit Mode to add your sixth inside joke here 🩷</p></div>
+    </div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('promises')">Next: Promises 🤞</button></div>
+  </div>
+</div>
+
+<!-- PROMISES -->
+<div id="p-promises" class="page">
+  <div id="unlock-promises" class="unlock-screen">
+    <div class="unlock-progress" id="prog-promises"></div>
+    <div class="lock-emoji">🤞</div>
+    <h2 class="unlock-title">Unlock <em>Promises</em></h2>
+    <p class="unlock-hint" id="hint-promises">What is this whole chapter called? 🤞</p>
+    <input class="unlock-input" id="inp-promises" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('promises')">
+    <button class="unlock-btn" onclick="checkUnlock('promises')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-promises"></p>
+  </div>
+  <div id="content-promises" style="display:none;padding:60px 40px">
+    <p class="sec-label fade-in">✦ what he vows ✦</p>
+    <h2 class="sec-h2 fade-in"><em>Promises</em></h2>
+    <div class="divider fade-in"></div>
+    <p style="font-size:13px;color:#7c4a6a;text-align:center;margin-bottom:24px;max-width:460px;margin-left:auto;margin-right:auto" class="fade-in">Click 🔀 Shuffle to mix these up, or open Edit Mode to write the real ones 🩷</p>
+    <div style="text-align:center;margin-bottom:20px" class="fade-in"><button class="abtn" style="padding:8px 22px;font-size:11px" onclick="shuffleGrid('promisesGrid')">🔀 Shuffle</button></div>
+    <div class="nn-grid fade-in" id="promisesGrid">
+      <div class="nn-card" data-card="p1"><span class="nn-em">🤞</span><p class="nn-name" id="prom-name-p1">Promise One</p><p class="nn-desc" id="prom-desc-p1">Tap Edit Mode to add your first promise here 🩷</p></div>
+      <div class="nn-card" data-card="p2"><span class="nn-em">🫶</span><p class="nn-name" id="prom-name-p2">Promise Two</p><p class="nn-desc" id="prom-desc-p2">Tap Edit Mode to add your second promise here 🩷</p></div>
+      <div class="nn-card" data-card="p3"><span class="nn-em">💍</span><p class="nn-name" id="prom-name-p3">Promise Three</p><p class="nn-desc" id="prom-desc-p3">Tap Edit Mode to add your third promise here 🩷</p></div>
+      <div class="nn-card" data-card="p4"><span class="nn-em">🌙</span><p class="nn-name" id="prom-name-p4">Promise Four</p><p class="nn-desc" id="prom-desc-p4">Tap Edit Mode to add your fourth promise here 🩷</p></div>
+      <div class="nn-card" data-card="p5"><span class="nn-em">🕊️</span><p class="nn-name" id="prom-name-p5">Promise Five</p><p class="nn-desc" id="prom-desc-p5">Tap Edit Mode to add your fifth promise here 🩷</p></div>
+      <div class="nn-card" data-card="p6"><span class="nn-em">🩷</span><p class="nn-name" id="prom-name-p6">Promise Six</p><p class="nn-desc" id="prom-desc-p6">Tap Edit Mode to add your sixth promise here 🩷</p></div>
+    </div>
+    <div style="text-align:center;margin-top:32px"><button class="abtn" onclick="autoUnlockAndGo('wish')">Final Surprise 🎂</button></div>
+  </div>
+</div>
+
+<!-- WISH -->
+<div id="p-wish" class="page">
+  <div id="unlock-wish" class="unlock-screen">
+    <div class="unlock-progress" id="prog-wish"></div>
+    <div class="lock-emoji">🎂</div>
+    <h2 class="unlock-title">The Final <em>Chapter</em></h2>
+    <p class="unlock-hint" id="hint-wish">You made it to the end, Sajni. One last phrase to unlock your birthday surprise 🩷</p>
+    <input class="unlock-input" id="inp-wish" placeholder="Type here..." onkeydown="if(event.key==='Enter')checkUnlock('wish')">
+    <button class="unlock-btn" onclick="checkUnlock('wish')">Unlock 🔓</button>
+    <p class="unlock-msg" id="msg-wish"></p>
+  </div>
+  <div id="content-wish" style="display:none;padding:60px 40px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100vh">
+    <p class="sec-label fade-in">✦ today and always ✦</p>
+    <h2 class="sec-h2 fade-in">Happy <em>Birthday</em>, Sajni</h2>
+    <div class="divider fade-in"></div>
+    <p class="wish-text fade-in" id="wishTextEl">On this day, the world got one of its best people. <em>You</em> — with your fake dimple and your shutuppp and your dopamine-level power to make everything better. You are every coffee at every hour. You are every song on repeat. You are the reason he smiles without knowing why. May this year bring you everything you deserve — which is <em>everything.</em></p>
+    <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:#f472b6;margin-bottom:32px" class="fade-in" id="wishSignEl">Meri Sajni. Meri Kharboozi. Meri Mutahara. 🩷</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center" class="fade-in">
+      <button class="abtn" onclick="spawnConfetti(120,2500)">🎉 Celebrate Her 🎉</button>
+      <button class="abtn" onclick="megaConfetti()">💜 MEGA Confetti 💜</button>
+    </div>
+    <div style="margin-top:44px;font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#3d1a32" class="fade-in">— Ibrahim, your Jahil, forever and always —</div>
+  </div>
+</div>
+
+<!-- EDIT PANEL -->
+<div id="p-edit" class="page">
+  <div id="edit-panel" style="padding:60px 40px;display:block">
+    <p style="font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#c4507a;text-align:center;margin-bottom:10px">⚙️ Edit Mode — Only Ibrahim Can See This</p>
+    <h2 style="font-family:'Playfair Display',serif;font-size:32px;color:#fff;text-align:center;margin-bottom:32px">Edit <em style="color:#f472b6">Everything</em></h2>
+
+    <p class="edit-section-title">🔑 Unlock Phrases</p>
+    <div class="e-section" id="unlock-editor"></div>
+
+    <p class="edit-section-title">🏠 Hero Text</p>
+    <div class="e-section">
+      <div class="e-row"><span class="e-label">Her name:</span><input class="e-field" id="ed-hero-name" value="Mutahara" style="flex:1"></div>
+      <div class="e-row"><span class="e-label">Subtitle:</span><input class="e-field" id="ed-hero-sub" value="From your Jahil, Ibrahim — with everything he has." style="flex:1"></div>
+      <button class="e-save" onclick="saveHero()">Save Hero ✓</button>
+    </div>
+
+    <p class="edit-section-title">💌 Love Letter</p>
+    <div class="e-section">
+      <p style="font-size:12px;color:#7c4a6a;margin-bottom:10px">Edit the letter paragraphs. Use a blank line between paragraphs.</p>
+      <textarea class="e-textarea" id="ed-letter" style="min-height:200px"></textarea>
+      <button class="e-save" onclick="saveLetter()" style="margin-top:8px">Save Letter ✓</button>
+    </div>
+
+    <p class="edit-section-title">💬 Pop-up Love Notes</p>
+    <div class="e-section" id="lovetoasts-editor"></div>
+
+    <p class="edit-section-title">😂 Inside Jokes (6 cards)</p>
+    <div class="e-section" id="jokes-editor"></div>
+
+    <p class="edit-section-title">🤞 Promises (6 cards)</p>
+    <div class="e-section" id="promises-editor"></div>
+
+    <p class="edit-section-title">🎮 Games Content</p>
+    <div class="e-section" id="games-editor"></div>
+
+    <p class="edit-section-title">📖 Our Story (timeline)</p>
+    <div class="e-section" id="story-editor"></div>
+
+    <p class="edit-section-title">🏷️ Her Names</p>
+    <div class="e-section" id="names-editor"></div>
+
+    <p class="edit-section-title">💜 Why You</p>
+    <div class="e-section" id="reasons-editor"></div>
+
+    <p class="edit-section-title">🎵 Songs</p>
+    <div class="e-section" id="songs-editor"></div>
+
+    <p class="edit-section-title">⏳ Countdown Dates</p>
+    <div class="e-section" id="countdown-editor"></div>
+
+    <p class="edit-section-title">🎂 Birthday Wish</p>
+    <div class="e-section" id="wish-editor"></div>
+
+    <p class="edit-section-title">🔒 Reset All Locks</p>
+    <div class="e-section">
+      <p style="font-size:13px;color:#7c4a6a;margin-bottom:12px">Use this to reset everything so she starts from the beginning again.</p>
+      <button class="e-save" onclick="resetAllLocks()" style="background:rgba(220,60,60,0.15);border-color:rgba(220,60,60,0.4);color:#f09090">Reset All Locks 🔄</button>
+    </div>
+
+    <div style="text-align:center;margin-top:32px">
+      <button class="abtn" onclick="showPage('hero',document.querySelector('.nav-btn'))">← Back to Website</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME MODALS -->
+<div class="g-modal" id="modal-quiz">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('quiz')">✕</button>
+    <h2 class="g-title">💭 Love Quiz</h2>
+    <p class="g-sub" id="q-progress">Question 1 of 8</p>
+    <p class="q-text" id="q-text"></p>
+    <div id="q-options" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>
+    <p class="g-msg" id="q-msg"></p>
+    <div class="g-score" id="q-score" style="display:none"></div>
+    <div style="text-align:center"><button class="gbtn" id="q-next" onclick="nextQuestion()" style="display:none">Next ➡️</button><button class="gbtn" id="q-restart" onclick="startQuiz()" style="display:none">Play Again 🔄</button></div>
+  </div>
+</div>
+<div class="g-modal" id="modal-memory">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('memory')">✕</button>
+    <h2 class="g-title">🃏 Memory Match</h2>
+    <p class="g-sub">Match all the pairs!</p>
+    <p class="g-msg" id="mem-msg">Flip cards to find matching pairs 💜</p>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div style="text-align:center;margin-top:6px"><span style="font-size:13px;color:#7c4a6a">Moves: </span><span id="mem-moves" style="font-size:15px;color:#f472b6;font-weight:700">0</span><button class="gbtn" onclick="initMemory()" style="margin-left:14px">Restart 🔄</button></div>
+  </div>
+</div>
+<div class="g-modal" id="modal-scramble">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('scramble')">✕</button>
+    <h2 class="g-title">🔤 Word Scramble</h2>
+    <p class="g-sub">Unscramble words from your story!</p>
+    <p class="scramble-word" id="sc-word"></p>
+    <p style="font-size:12px;color:#7c4a6a;text-align:center;margin-bottom:12px;font-style:italic" id="sc-hint"></p>
+    <input class="sc-inp" id="sc-input" placeholder="Type your answer..." onkeydown="if(event.key==='Enter')checkScramble()">
+    <div style="text-align:center;margin-bottom:10px"><button class="gbtn" onclick="checkScramble()">Check ✓</button><button class="gbtn" onclick="nextScramble()">Skip ➡️</button></div>
+    <p class="g-msg" id="sc-msg"></p>
+    <div style="text-align:center"><span style="font-size:12px;color:#7c4a6a">Score: </span><span id="sc-score" style="font-size:17px;color:#f472b6;font-weight:700">0</span></div>
+  </div>
+</div>
+<div class="g-modal" id="modal-wheel">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('wheel')">✕</button>
+    <h2 class="g-title">🎡 Spin the Wheel</h2>
+    <p class="g-sub">Ibrahim must do whatever it lands on!</p>
+    <div class="wheel-wrap">
+      <canvas id="wheelCanvas" width="260" height="260" onclick="spinWheel()" style="cursor:pointer;border-radius:50%"></canvas>
+      <p style="font-size:11px;color:#7c4a6a;letter-spacing:1px;text-transform:uppercase">Click the wheel to spin!</p>
+      <p class="spin-result" id="spin-result">Tap the wheel to spin... 🎡</p>
+    </div>
+  </div>
+</div>
+
+<div class="g-modal" id="modal-lyric">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('lyric')">✕</button>
+    <h2 class="g-title">🎤 Finish the Lyric</h2>
+    <p class="g-sub" id="lyric-progress">Line 1 of 3</p>
+    <p class="q-text" id="lyric-given"></p>
+    <input class="sc-inp" id="lyric-input" placeholder="Type the next line..." onkeydown="if(event.key==='Enter')checkLyric()">
+    <div style="text-align:center;margin-bottom:10px"><button class="gbtn" onclick="checkLyric()">Check ✓</button><button class="gbtn" onclick="nextLyric()">Skip ➡️</button></div>
+    <p class="g-msg" id="lyric-msg"></p>
+    <div class="g-score" id="lyric-score" style="display:none"></div>
+    <div style="text-align:center"><button class="gbtn" id="lyric-restart" onclick="startLyric()" style="display:none">Play Again 🔄</button></div>
+  </div>
+</div>
+
+<div class="g-modal" id="modal-thisorthat">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('thisorthat')">✕</button>
+    <h2 class="g-title">⚖️ This or That</h2>
+    <p class="g-sub" id="tot-progress">1 of 8</p>
+    <p class="q-text" id="tot-question">Coffee or chai?</p>
+    <div id="tot-options" style="display:flex;gap:10px;justify-content:center;margin-bottom:14px"></div>
+    <div id="tot-result" style="display:none;text-align:center">
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:#f472b6;margin-bottom:10px" id="tot-card-title">Your Compatibility Card 🩷</p>
+      <p style="font-size:13px;color:#dbb8cc;line-height:1.7;margin-bottom:14px" id="tot-card-text"></p>
+      <button class="gbtn" onclick="startThisOrThat()">Play Again 🔄</button>
+    </div>
+  </div>
+</div>
+
+<div class="g-modal" id="modal-timeline">
+  <div class="g-box">
+    <button class="g-close" onclick="closeGame('timeline')">✕</button>
+    <h2 class="g-title">🗓️ Timeline Sort</h2>
+    <p class="g-sub">Drag the cards into the order they happened — earliest on top!</p>
+    <div id="timeline-sort-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>
+    <p class="g-msg" id="timeline-msg"></p>
+    <div style="text-align:center"><button class="gbtn" onclick="checkTimelineOrder()">Check Order ✓</button><button class="gbtn" onclick="initTimelineSort()">Shuffle Again 🔀</button></div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <p class="ft">Made with <span class="fhrt">🩷</span> by Ibrahim, for Mutahara</p>
+  <p style="margin-top:5px;font-size:10px;color:#2a0d1f;letter-spacing:2px">Shutuppp 🩷</p>
+</footer>
+
+<script>
+/* ===== SAFE STORAGE — never throws, falls back to in-memory if localStorage is blocked
+   (this happens on some browsers when opening the file directly / file://, and was
+   previously crashing the entire script before navigation or song code could even load) ===== */
+const safeStorage=(function(){
+  try{
+    const k='__mu_test__';
+    window.localStorage.setItem(k,'1');
+    window.localStorage.removeItem(k);
+    return window.localStorage;
+  }catch(e){
+    console.warn('localStorage unavailable, using in-memory fallback (data will not persist after reload). Open this file through a real web server, or upload it to e.g. GitHub Pages / Netlify, to make saves persist.');
+    let mem={};
+    return {
+      getItem:k=>(Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null),
+      setItem:(k,v)=>{mem[k]=String(v);},
+      removeItem:k=>{delete mem[k];}
+    };
+  }
+})();
+
+/* ===== UNLOCK SYSTEM ===== */
+const TABS=['story','letter','names','reasons','games','photos','songs','countdown','jokes','promises','wish'];
+const TOTAL=TABS.length;
+
+const defaultUnlocks={
+  story:  {phrase:'my jahil',hint:'Type something sweet to start 🩷'},
+  letter: {phrase:'i love my jahil',hint:'Type how you feel about him... 😏'},
+  names:  {phrase:'sajni',hint:'What is his most used nickname for you?'},
+  reasons:{phrase:'my kharboozi',hint:'Type the nickname he loves most 🍈'},
+  games:  {phrase:'shutuppp',hint:'Type the thing you say to him the most 😂 (3 p\'s!)'},
+  photos: {phrase:'chipkali',hint:'Type the nickname that means you never let go 🦎'},
+  songs:  {phrase:'dooron dooron',hint:'Type the name of your song ☕'},
+  countdown:{phrase:'13 december',hint:'Type the date you became official 🩷'},
+  jokes:{phrase:'ass',hint:'Type the word he\'d use to call out something silly 😂'},
+  promises:{phrase:'promises',hint:'What is this whole chapter called? 🤞'},
+  wish:   {phrase:'meri mutahara',hint:'Type her full name with love, as only he calls her'},
+};
+
+let unlocks=JSON.parse(safeStorage.getItem('mu_unlocks')||'{}');
+if(!unlocks||Object.keys(unlocks).length===0){unlocks=JSON.parse(JSON.stringify(defaultUnlocks));saveUnlocks();}
+let unlockedTabs=JSON.parse(safeStorage.getItem('mu_unlocked')||'[]');
+
+function saveUnlocks(){safeStorage.setItem('mu_unlocks',JSON.stringify(unlocks));}
+function saveUnlockedTabs(){safeStorage.setItem('mu_unlocked',JSON.stringify(unlockedTabs));}
+
+/* ===== INSIDE JOKES & PROMISES (editable cards) ===== */
+const defaultCardText={
+  j1:{name:'Joke One',desc:'Tap Edit Mode to add your first inside joke here 🩷'},
+  j2:{name:'Joke Two',desc:'Tap Edit Mode to add your second inside joke here 🩷'},
+  j3:{name:'Joke Three',desc:'Tap Edit Mode to add your third inside joke here 🩷'},
+  j4:{name:'Joke Four',desc:'Tap Edit Mode to add your fourth inside joke here 🩷'},
+  j5:{name:'Joke Five',desc:'Tap Edit Mode to add your fifth inside joke here 🩷'},
+  j6:{name:'Joke Six',desc:'Tap Edit Mode to add your sixth inside joke here 🩷'},
+  p1:{name:'Promise One',desc:'Tap Edit Mode to add your first promise here 🩷'},
+  p2:{name:'Promise Two',desc:'Tap Edit Mode to add your second promise here 🩷'},
+  p3:{name:'Promise Three',desc:'Tap Edit Mode to add your third promise here 🩷'},
+  p4:{name:'Promise Four',desc:'Tap Edit Mode to add your fourth promise here 🩷'},
+  p5:{name:'Promise Five',desc:'Tap Edit Mode to add your fifth promise here 🩷'},
+  p6:{name:'Promise Six',desc:'Tap Edit Mode to add your sixth promise here 🩷'},
+};
+let cardText=JSON.parse(safeStorage.getItem('mu_cardtext')||'{}');
+function saveCardText(){safeStorage.setItem('mu_cardtext',JSON.stringify(cardText));}
+function applyCardText(){
+  Object.keys(defaultCardText).forEach(id=>{
+    const data=cardText[id]||defaultCardText[id];
+    const prefix=id.startsWith('j')?'joke':'prom';
+    const nameEl=document.getElementById(prefix+'-name-'+id);
+    const descEl=document.getElementById(prefix+'-desc-'+id);
+    if(nameEl)nameEl.textContent=data.name;
+    if(descEl)descEl.textContent=data.desc;
+  });
+}
+function shuffleGrid(gridId){
+  const grid=document.getElementById(gridId);
+  if(!grid)return;
+  const cards=Array.from(grid.children);
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    grid.insertBefore(cards[j],cards[i].nextSibling);
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  grid.querySelectorAll('.nn-card').forEach(c=>{
+    c.style.animation='none';
+    void c.offsetWidth;
+    c.style.animation='popIn 0.4s ease';
+  });
+}
+
+function isUnlocked(tab){return unlockedTabs.includes(tab);}
+
+function updateNavLocks(){
+  TABS.forEach(tab=>{
+    const btn=document.getElementById('nb-'+tab);
+    if(!btn)return;
+    if(isUnlocked(tab)){
+      btn.classList.remove('locked');
+      const li=btn.querySelector('.lock-icon');
+      if(li)li.remove();
+    }
+  });
+}
+
+function updateProgress(tab){
+  const doneCount=TABS.indexOf(tab)+1;
+  TABS.forEach(t=>{
+    const prog=document.getElementById('prog-'+t);
+    if(!prog)return;
+    prog.innerHTML='';
+    TABS.forEach((_,i)=>{
+      const dot=document.createElement('div');dot.className='up-dot'+(unlockedTabs.includes(TABS[i])?' done':'');
+      prog.appendChild(dot);
+    });
+  });
+}
+
+function checkUnlock(tab){
+  const inp=document.getElementById('inp-'+tab);
+  const msg=document.getElementById('msg-'+tab);
+  if(!inp||!msg)return;
+  const val=inp.value.trim().toLowerCase();
+  const phrase=(unlocks[tab]?.phrase||defaultUnlocks[tab].phrase).toLowerCase();
+  if(val===phrase){
+    msg.className='unlock-msg success';
+    msg.textContent='✅ Unlocked! 🩷';
+    if(!unlockedTabs.includes(tab)){unlockedTabs.push(tab);saveUnlockedTabs();}
+    updateNavLocks();
+    setTimeout(()=>{
+      document.getElementById('unlock-'+tab).style.display='none';
+      const content=document.getElementById('content-'+tab);
+      content.style.display='block';
+      if(tab==='countdown')startCountdowns();
+      initFade();
+      spawnConfetti(60,1200);
+    },700);
+  } else {
+    msg.className='unlock-msg error';
+    msg.textContent='❌ Not quite, try again! 💜';
+    inp.style.borderColor='rgba(220,60,60,0.5)';
+    setTimeout(()=>{inp.style.borderColor='';},1200);
+  }
+}
+
+function tryNav(tab,btn){
+  if(isUnlocked(tab)){
+    showPage(tab,btn);
+  } else {
+    showPage(tab,btn);
+    const un=document.getElementById('unlock-'+tab);
+    if(un){
+      un.style.display='flex';
+      const ci=document.getElementById('content-'+tab);
+      if(ci)ci.style.display='none';
+    }
+    const hint=unlocks[tab]?.hint||defaultUnlocks[tab].hint;
+    const hintEl=document.getElementById('hint-'+tab);
+    if(hintEl)hintEl.textContent=hint;
+    updateProgress(tab);
+    setTimeout(()=>{const inp=document.getElementById('inp-'+tab);if(inp)inp.focus();},300);
+  }
+}
+
+function autoUnlockAndGo(tab){
+  const idx=TABS.indexOf(tab);
+  const btn=document.querySelectorAll('.nav-btn')[idx+1];
+  showPage(tab,btn);
+  if(isUnlocked(tab)){return;}
+  const un=document.getElementById('unlock-'+tab);
+  if(un)un.style.display='flex';
+  const hint=unlocks[tab]?.hint||defaultUnlocks[tab].hint;
+  const hintEl=document.getElementById('hint-'+tab);
+  if(hintEl)hintEl.textContent=hint;
+  updateProgress(tab);
+  setTimeout(()=>{const inp=document.getElementById('inp-'+tab);if(inp)inp.focus();},300);
+}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const page=document.getElementById('p-'+id);
+  if(page)page.classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+  setTimeout(initFade,120);
+}
+
+updateNavLocks();
+
+/* ===== FLOATING HEARTS ===== */
+const hl=document.getElementById('hearts-layer');
+['🩷','💜','🌸','✨','💫'].forEach((_,i)=>{
+  for(let j=0;j<3;j++){
+    const h=document.createElement('div');h.className='fheart';
+    h.textContent=['🩷','💜','🌸','✨','💫'][Math.floor(Math.random()*5)];
+    h.style.cssText=`left:${Math.random()*100}%;top:${30+Math.random()*60}%;animation-delay:${Math.random()*8}s;animation-duration:${5+Math.random()*4}s;`;
+    hl.appendChild(h);
+  }
+});
+
+/* ===== FADE ===== */
+function initFade(){
+  document.querySelectorAll('.fade-in').forEach(el=>{el.classList.remove('visible');});
+  setTimeout(()=>document.querySelectorAll('.fade-in').forEach(el=>el.classList.add('visible')),150);
+}
+initFade();
+
+/* ===== PHOTOS (persistent album with lightbox) ===== */
+const defaultCaptions=['The first time we met 🌸','BDC Sportsfest, Nov 2024','Coffee & songs ☕','My birthday surprise 🌸','Together, finally 💜','Every little moment 🩷'];
+let photoAlbum=JSON.parse(safeStorage.getItem('mu_photos')||'null');
+if(!photoAlbum){
+  photoAlbum=defaultCaptions.map(c=>({src:null,caption:''}));
+}
+function savePhotoAlbum(){
+  try{
+    safeStorage.setItem('mu_photos',JSON.stringify(photoAlbum));
+  }catch(e){
+    alert('⚠️ Storage is full — try removing an older photo or using a smaller image.');
+  }
+}
+function renderPhotoAlbum(){
+  const pg=document.getElementById('photoGrid');
+  if(!pg)return;
+  pg.innerHTML='';
+  photoAlbum.forEach((item,i)=>{
+    const wrap=document.createElement('div');
+    const slot=document.createElement('div');slot.className='photo-slot'+(item.src?' filled':'');
+    slot.innerHTML=`
+      <input type="file" accept="image/*" id="pf${i}" style="display:none">
+      ${item.src?`<img src="${item.src}"><div class="photo-remove-btn" onclick="event.stopPropagation();removePhoto(${i})">✕</div><div class="ov"><span class="ov-btn">🔍 View</span><span class="ov-btn" onclick="event.stopPropagation();document.getElementById('pf${i}').click()">🔄 Change</span></div>`
+      :`<div class="uicon">📷</div><div class="utxt">Add Photo</div>`}
+    `;
+    slot.onclick=(e)=>{
+      if(item.src){openLightbox(i);}
+      else{document.getElementById('pf'+i).click();}
+    };
+    const cap=document.createElement('input');
+    cap.type='text';cap.className='cap-inp';
+    cap.placeholder=defaultCaptions[i]||'Add a caption...';
+    cap.value=item.caption||'';
+    cap.oninput=()=>{photoAlbum[i].caption=cap.value;savePhotoAlbum();};
+    wrap.appendChild(slot);wrap.appendChild(cap);pg.appendChild(wrap);
+    setTimeout(()=>{
+      const inp=document.getElementById('pf'+i);
+      if(inp)inp.onchange=function(){
+        if(this.files&&this.files[0]){
+          const file=this.files[0];
+          if(file.size>4*1024*1024){
+            alert('That photo is a bit large for in-browser storage — try one under ~4MB for best results 🩷');
+          }
+          const r=new FileReader();
+          r.onload=e=>{
+            photoAlbum[i].src=e.target.result;
+            savePhotoAlbum();
+            renderPhotoAlbum();
+          };
+          r.readAsDataURL(file);
+        }
+      };
+    },50);
+  });
+}
+function addPhotoSlot(){
+  photoAlbum.push({src:null,caption:''});
+  savePhotoAlbum();
+  renderPhotoAlbum();
+}
+function removePhoto(i){
+  if(!confirm('Remove this photo?'))return;
+  photoAlbum[i]={src:null,caption:photoAlbum[i].caption};
+  savePhotoAlbum();
+  renderPhotoAlbum();
+}
+function openLightbox(i){
+  const item=photoAlbum[i];
+  if(!item.src)return;
+  document.getElementById('lightbox-img').src=item.src;
+  document.getElementById('lightbox-caption').textContent=item.caption||defaultCaptions[i]||'';
+  document.getElementById('photo-lightbox').style.display='flex';
+}
+function closeLightbox(){document.getElementById('photo-lightbox').style.display='none';}
+renderPhotoAlbum();
+
+/* ===== CONFETTI ===== */
+const cfC=['#c4507a','#f472b6','#9b2d5e','#e8b4cc','#fff','#a06888','#f5d0e5'];
+function spawnConfetti(n,dur){
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');c.className='confetti-piece';
+      const s=4+Math.random()*7;
+      c.style.cssText=`left:${Math.random()*100}%;background:${cfC[Math.floor(Math.random()*cfC.length)]};width:${s}px;height:${s}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${1.5+Math.random()*1.5}s;`;
+      document.body.appendChild(c);setTimeout(()=>c.remove(),3000);
+    },i*(dur/n));
+  }
+}
+function megaConfetti(){spawnConfetti(200,2500);setTimeout(()=>spawnConfetti(150,2000),1500);}
+
+/* ===== ADMIN ===== */
+function openAdmin(){
+  const pw=prompt('Enter edit password:');
+  if(pw==='kharboozi13'){
+    buildEditPanel();
+    showPage('edit',null);
+    document.getElementById('admin-btn').style.color='#f472b6';
+  } else if(pw!==null){
+    alert('Wrong password! 🔒');
+  }
+}
+
+function buildEditPanel(){
+  const ed=document.getElementById('unlock-editor');
+  ed.innerHTML='';
+  TABS.forEach(tab=>{
+    const row=document.createElement('div');row.className='e-row';
+    row.innerHTML=`<span class="e-label" style="min-width:110px;text-transform:capitalize">${tab}:</span><input class="e-field" id="ed-phrase-${tab}" value="${unlocks[tab]?.phrase||defaultUnlocks[tab].phrase}" placeholder="unlock phrase" style="flex:1;margin-right:6px"><input class="e-field" id="ed-hint-${tab}" value="${unlocks[tab]?.hint||defaultUnlocks[tab].hint}" placeholder="hint shown to her" style="flex:2">`;
+    ed.appendChild(row);
+  });
+  const saveBtn=document.createElement('button');saveBtn.className='e-save';saveBtn.textContent='Save All Phrases ✓';
+  saveBtn.onclick=saveAllPhrases;ed.appendChild(saveBtn);
+
+  const letterParas=[];
+  document.querySelectorAll('#letter-body p').forEach(p=>letterParas.push(p.innerText));
+  document.getElementById('ed-letter').value=letterParas.join('\n\n');
+  document.getElementById('ed-hero-name').value=document.getElementById('e-hero-name').textContent;
+  document.getElementById('ed-hero-sub').value=document.getElementById('e-hero-sub').textContent;
+
+  buildCardEditor('jokes-editor',['j1','j2','j3','j4','j5','j6'],saveJokesCards);
+  buildCardEditor('promises-editor',['p1','p2','p3','p4','p5','p6'],savePromisesCards);
+  buildGamesEditor();
+  buildStoryEditor();
+  buildNamesEditor();
+  buildReasonsEditor();
+  buildSongsEditor();
+  buildCountdownEditor();
+  buildWishEditor();
+  buildLoveToastsEditor();
+}
+
+function buildCardEditor(containerId,ids,saveFn){
+  const ed=document.getElementById(containerId);
+  if(!ed)return;
+  ed.innerHTML='';
+  ids.forEach(id=>{
+    const data=cardText[id]||defaultCardText[id];
+    const row=document.createElement('div');row.className='e-row';row.style.flexDirection='column';row.style.alignItems='stretch';
+    row.innerHTML=`<span class="e-label">${id.toUpperCase()} title:</span><input class="e-field" id="ed-${id}-name" value="${data.name.replace(/"/g,'&quot;')}" placeholder="short title" style="width:100%;margin-bottom:6px"><span class="e-label">${id.toUpperCase()} text:</span><textarea class="e-textarea" id="ed-${id}-desc" style="min-height:50px">${data.desc}</textarea>`;
+    ed.appendChild(row);
+  });
+  const saveBtn=document.createElement('button');saveBtn.className='e-save';saveBtn.textContent='Save ✓';saveBtn.style.marginTop='6px';
+  saveBtn.onclick=saveFn;ed.appendChild(saveBtn);
+}
+
+function saveCardsFromEditor(ids){
+  ids.forEach(id=>{
+    const nameEl=document.getElementById('ed-'+id+'-name');
+    const descEl=document.getElementById('ed-'+id+'-desc');
+    if(nameEl&&descEl){
+      cardText[id]={name:nameEl.value.trim()||defaultCardText[id].name,desc:descEl.value.trim()||defaultCardText[id].desc};
+    }
+  });
+  saveCardText();
+  applyCardText();
+}
+function saveJokesCards(){saveCardsFromEditor(['j1','j2','j3','j4','j5','j6']);alert('✅ Inside Jokes saved!');}
+function savePromisesCards(){saveCardsFromEditor(['p1','p2','p3','p4','p5','p6']);alert('✅ Promises saved!');}
+
+function saveAllPhrases(){
+  TABS.forEach(tab=>{
+    const ph=document.getElementById('ed-phrase-'+tab);
+    const hi=document.getElementById('ed-hint-'+tab);
+    if(ph&&hi){
+      if(!unlocks[tab])unlocks[tab]={};
+      unlocks[tab].phrase=ph.value.trim().toLowerCase();
+      unlocks[tab].hint=hi.value.trim();
+    }
+  });
+  saveUnlocks();alert('✅ Phrases saved! The locks are updated.');
+}
+
+function saveHero(){
+  document.getElementById('e-hero-name').textContent=document.getElementById('ed-hero-name').value;
+  document.getElementById('e-hero-sub').textContent=document.getElementById('ed-hero-sub').value;
+  alert('✅ Hero text saved!');
+}
+
+function saveLetter(){
+  const body=document.getElementById('letter-body');
+  const text=document.getElementById('ed-letter').value;
+  const paras=text.split(/\n\n+/).filter(p=>p.trim());
+  body.innerHTML=paras.map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  alert('✅ Letter saved!');
+}
+
+function resetAllLocks(){
+  if(confirm('Reset all locks? She will have to unlock everything again.')){
+    unlockedTabs=[];saveUnlockedTabs();
+    document.querySelectorAll('.nav-btn').forEach((btn,i)=>{if(i>0&&i<TABS.length+1){btn.classList.add('locked');if(!btn.querySelector('.lock-icon')){const li=document.createElement('span');li.className='lock-icon';li.textContent='🔒';btn.appendChild(li);}}});
+    alert('✅ All locks reset!');
+  }
+}
+
+function buildGamesEditor(){
+  const ed=document.getElementById('games-editor');
+  if(!ed)return;
+  ed.innerHTML='';
+  const addBlock=(title,desc,id,text)=>{
+    const wrap=document.createElement('div');wrap.style.marginBottom='22px';
+    const h=document.createElement('p');h.className='e-label';h.style.marginBottom='4px';h.textContent=title;
+    const p=document.createElement('p');p.style.cssText='font-size:11px;color:#7c4a6a;margin-bottom:6px';p.textContent=desc;
+    const ta=document.createElement('textarea');ta.className='e-textarea';ta.id=id;ta.style.minHeight='120px';ta.value=text;
+    wrap.appendChild(h);wrap.appendChild(p);wrap.appendChild(ta);
+    ed.appendChild(wrap);
+  };
+  addBlock('💭 Love Quiz — one question per line: Question | optA;optB;optC;optD | correctOptionNumber(1-4)',
+    'Example: What is her favourite color? | Pink;Blue;Green;Purple | 1',
+    'ed-game-quiz',
+    questions.map(q=>`${q.q} | ${q.opts.join(';')} | ${q.a+1}`).join('\n'));
+  addBlock('🃏 Memory Match — emojis to use, comma separated (8 recommended = 16 cards)','Example: 🩷,☕,🌸,💜,🎵,🦎,🍈,⚡','ed-game-memory',memEmojis.join(','));
+  addBlock('🔤 Word Scramble — one word per line: WORD | hint','Example: SAJNI | His most-used nickname for her','ed-game-scramble',scrambleWords.map(w=>`${w.word} | ${w.hint}`).join('\n'));
+  addBlock('🎡 Spin the Wheel — one dare per line','Example: Sing a song of her choice 🎤','ed-game-wheel',wheelItems.join('\n'));
+  addBlock('🎤 Finish the Lyric — one entry per line: given line | answer | hint','Example: "Sajni... " | tu hi sajni | From Sajni','ed-game-lyric',lyricData.map(l=>`${l.given} | ${l.answer} | ${l.hint}`).join('\n'));
+  addBlock('⚖️ This or That — one per line: question | optionA | optionB','Example: Coffee or chai? | Coffee ☕ | Chai 🍵','ed-game-tot',totQuestions.map(t=>`${t.q} | ${t.a} | ${t.b}`).join('\n'));
+  addBlock('🗓️ Timeline Sort — one milestone per line, written in correct chronological order','Example: 9 Dec 2023 — The First Call','ed-game-timeline',timelineSortData.slice().sort((a,b)=>a.order-b.order).map(t=>t.label).join('\n'));
+
+  const saveBtn=document.createElement('button');saveBtn.className='e-save';saveBtn.textContent='Save Games ✓';saveBtn.style.marginTop='6px';
+  saveBtn.onclick=saveGamesFromEditor;ed.appendChild(saveBtn);
+  const resetBtn=document.createElement('button');resetBtn.className='e-save';resetBtn.textContent='Reset Games to Default 🔄';resetBtn.style.marginLeft='8px';resetBtn.style.background='rgba(220,60,60,0.15)';resetBtn.style.borderColor='rgba(220,60,60,0.4)';resetBtn.style.color='#f09090';
+  resetBtn.onclick=resetGamesToDefault;ed.appendChild(resetBtn);
+}
+
+function parseLines(id){return document.getElementById(id).value.split('\n').map(s=>s.trim()).filter(Boolean);}
+
+function saveGamesFromEditor(){
+  try{
+    const qLines=parseLines('ed-game-quiz');
+    if(qLines.length){
+      questions=qLines.map(line=>{
+        const parts=line.split('|').map(s=>s.trim());
+        const opts=(parts[1]||'').split(';').map(s=>s.trim()).filter(Boolean);
+        const ansNum=Math.max(1,parseInt(parts[2]||'1',10))-1;
+        return {q:parts[0]||'Question?',opts:opts.length?opts:['A','B','C','D'],a:Math.min(ansNum,Math.max(0,opts.length-1))};
+      });
+    }
+    const memList=document.getElementById('ed-game-memory').value.split(',').map(s=>s.trim()).filter(Boolean);
+    if(memList.length>=2)memEmojis=memList;
+
+    const scLines=parseLines('ed-game-scramble');
+    if(scLines.length){
+      scrambleWords=scLines.map(line=>{
+        const parts=line.split('|').map(s=>s.trim());
+        return {word:(parts[0]||'WORD').toUpperCase().replace(/[^A-Z]/g,''),hint:parts[1]||''};
+      }).filter(w=>w.word.length>1);
+    }
+
+    const wheelLines=parseLines('ed-game-wheel');
+    if(wheelLines.length)wheelItems=wheelLines;
+
+    const lyLines=parseLines('ed-game-lyric');
+    if(lyLines.length){
+      lyricData=lyLines.map(line=>{
+        const parts=line.split('|').map(s=>s.trim());
+        return {given:parts[0]||'',answer:parts[1]||'',hint:parts[2]||''};
+      });
+    }
+
+    const totLines=parseLines('ed-game-tot');
+    if(totLines.length){
+      totQuestions=totLines.map(line=>{
+        const parts=line.split('|').map(s=>s.trim());
+        return {q:parts[0]||'',a:parts[1]||'Option A',b:parts[2]||'Option B'};
+      });
+    }
+
+    const tlLines=parseLines('ed-game-timeline');
+    if(tlLines.length){
+      timelineSortData=tlLines.map((label,i)=>({id:'t'+(i+1),order:i+1,label}));
+    }
+
+    saveGamesData();
+    alert('✅ Games updated! New content will appear next time each game is opened.');
+  }catch(e){
+    alert('⚠️ Something went wrong parsing that — check the format and try again.');
+  }
+}
+
+function resetGamesToDefault(){
+  if(!confirm('Reset all games to their original content?'))return;
+  questions=JSON.parse(JSON.stringify(defaultQuestions));
+  memEmojis=[...defaultMemEmojis];
+  scrambleWords=JSON.parse(JSON.stringify(defaultScrambleWords));
+  wheelItems=[...defaultWheelItems];
+  lyricData=JSON.parse(JSON.stringify(defaultLyricData));
+  totQuestions=JSON.parse(JSON.stringify(defaultTotQuestions));
+  timelineSortData=JSON.parse(JSON.stringify(defaultTimelineSortData));
+  saveGamesData();
+  buildGamesEditor();
+  alert('✅ Games reset to default!');
+}
+
+/* ===== STORY / NAMES / REASONS / SONGS / COUNTDOWN / WISH — editable tab content ===== */
+const defaultStoryTimeline=[
+  {date:'9 December 2023',emoji:'📖',title:'The First Call',text:'She was struggling with accounting and he was "teaching" her. Neither knew this call would change everything.'},
+  {date:'Ramadan 2024',emoji:'🌙',title:'The Group Chat',text:'A whole group chat — and only the two of them talked. All day, every day. Like nobody else existed.'},
+  {date:'12 May 2024',emoji:'💘',title:'The Realisation',text:'He finally admitted it to himself — he had feelings. The kind that make everything suddenly make sense.'},
+  {date:'June 2024',emoji:'🥀',title:'She Said No',text:'She rejected him. And yet — they kept talking. All day. Every day. Because some connections are too real.'},
+  {date:'14 September 2024',emoji:'🌸',title:'Birthday Surprise',text:"On Ibrahim's birthday she showed up. Even before they were together. He gave her a flower. She gave him a memory."},
+  {date:'November 2024',emoji:'🏅',title:'BDC Sportsfest',text:'Their first real meeting. Noise and crowds everywhere — and somehow only each other.'},
+  {date:'13 December 2024',emoji:'🩷',title:'Finally, Together',text:"After six months of feelings and a stubborn love that refused to disappear — officially each other's."},
+  {date:'Every day since',emoji:'☕',title:'Coffee & Songs',text:'Dooron Dooron. Dil Nu. Heads resting close. Coffee at every hour. These moments hold a lifetime.'}
+];
+let storyTimeline=JSON.parse(JSON.stringify(defaultStoryTimeline));
+function renderStoryTimeline(){
+  const el=document.getElementById('storyTimelineEl');
+  if(!el)return;
+  el.innerHTML=storyTimeline.map(item=>`<div class="tli"><div class="tl-c"><p class="tl-date">${item.date}</p><span class="tl-emoji">${item.emoji}</span><h3 class="tl-h">${item.title}</h3><p class="tl-p">${item.text}</p></div><div class="tl-dot"></div></div>`).join('');
+}
+
+const defaultNamesData=[
+  {emoji:'🍈',name:'Kharboozi',desc:'Sweet, round, perfectly ridiculous. His most beloved nickname. She pretends to hate it.'},
+  {emoji:'⚡',name:'Dopamine',desc:"She makes his brain light up. Science can't explain it. Love already did."},
+  {emoji:'🌸',name:'Sajni',desc:'The most used, most tender. The one that comes out without thinking.'},
+  {emoji:'💉',name:'Nurse',desc:'The very first nickname. She heals him in ways no medicine could.'},
+  {emoji:'🦎',name:'Chipkali',desc:'She sticks around. She latches on. He never wants her to let go.'},
+  {emoji:'🤫',name:'Mutahara',desc:'Her full name. Said with love when everything else falls quiet.'}
+];
+let namesData=JSON.parse(JSON.stringify(defaultNamesData));
+function renderNames(){
+  const el=document.getElementById('namesGridEl');
+  if(!el)return;
+  el.innerHTML=namesData.map(n=>`<div class="nn-card"><span class="nn-em">${n.emoji}</span><p class="nn-name">${n.name}</p><p class="nn-desc">${n.desc}</p></div>`).join('');
+}
+
+const defaultReasonsData=[
+  {icon:'👁️',title:'Her Eyes',text:'He could write a whole poem. He probably has, a hundred times, in his head.'},
+  {icon:'🫧',title:'Her Cheeks',text:'Soft, beautiful, impossibly cute. The kind you want to hold forever.'},
+  {icon:'✨',title:'The Fake Dimple',text:"She says it's not real. He says it's the realest thing he's ever seen. It counts."},
+  {icon:'😊',title:'Her Smile',text:'The one that makes him forget what he was saying. Every time.'},
+  {icon:'🌶️',title:'Her Hidden Side',text:'She keeps it locked. Try hard enough and she lets you in. He did.'},
+  {icon:'🧘',title:'She Calms Him',text:'His anger, his mood — she controls it without even trying. His reset button.'},
+  {icon:'😂',title:'Unfunny Humour',text:"Objectively not funny. He laughs every time. That's love."},
+  {icon:'💡',title:'She Understands',text:'Without needing everything spelled out. She just gets him.'},
+  {icon:'🩷',title:"She's His",text:'Teri hay par meri hay. She shows it in every little way.'}
+];
+let reasonsData=JSON.parse(JSON.stringify(defaultReasonsData));
+function renderReasons(){
+  const el=document.getElementById('reasonsGridEl');
+  if(!el)return;
+  el.innerHTML=reasonsData.map(r=>`<div class="r-card"><span class="r-icon">${r.icon}</span><h3 class="r-title">${r.title}</h3><p class="r-text">${r.text}</p></div>`).join('');
+}
+
+const defaultSongsData={
+  s1:{title:'Dooron Dooron',note:'The one playing when heads were close. Our song.',videoId:'LV_wiOhO40Q'},
+  s2:{title:'Dil Nu',note:'Playing softly in the coffee shop. Forever ours.',videoId:'p2EdDiiVHh4'},
+  s3:{title:'Sajni',note:'Because that\'s what she is to him. Always.',videoId:'j7BqbnHD3bE'},
+  s4:{title:'',note:'',videoId:''}
+};
+let songsData=JSON.parse(JSON.stringify(defaultSongsData));
+function applySongsData(){
+  ['s1','s2','s3','s4'].forEach(id=>{
+    const d=songsData[id]||{title:'',note:'',videoId:''};
+    const titleEl=document.getElementById('stitle-'+id);
+    const noteEl=document.getElementById('snote-'+id);
+    if(id==='s4'){
+      if(titleEl)titleEl.textContent=d.title||'Add a Song';
+      if(noteEl)noteEl.textContent=d.note||'Set a 4th song in Edit Mode 🎵';
+    } else {
+      if(titleEl)titleEl.textContent=d.title||defaultSongsData[id].title;
+      if(noteEl)noteEl.textContent=d.note||defaultSongsData[id].note;
+    }
+    const vid=d.videoId?extractYouTubeId(d.videoId):'';
+    songData[id]=vid?{videoId:vid,title:d.title||(defaultSongsData[id]?defaultSongsData[id].title:'')}:(id==='s4'?undefined:songData[id]);
+  });
+}
+
+let countdownData={
+  togetherDate:'2024-12-13',firstDate:'2023-12-09',bdayMonth:7,bdayDay:13,
+  togetherCaption:'13 December 2024 — the day it became official 🩷',
+  firstCaption:'9 December 2023 — the accounting lesson that started everything 📖',
+  bdayCaption:'Already planning to make it even more special 🎂'
+};
+function applyCountdownCaptions(){
+  const t=document.getElementById('cd-event-together');if(t)t.textContent=countdownData.togetherCaption;
+  const f=document.getElementById('cd-event-first');if(f)f.textContent=countdownData.firstCaption;
+  const b=document.getElementById('cd-event-bday');if(b)b.textContent=countdownData.bdayCaption;
+}
+
+let wishData={
+  text:"On this day, the world got one of its best people. <em>You</em> — with your fake dimple and your shutuppp and your dopamine-level power to make everything better. You are every coffee at every hour. You are every song on repeat. You are the reason he smiles without knowing why. May this year bring you everything you deserve — which is <em>everything.</em>",
+  sign:'Meri Sajni. Meri Kharboozi. Meri Mutahara. 🩷'
+};
+function applyWishData(){
+  const t=document.getElementById('wishTextEl');if(t)t.innerHTML=wishData.text;
+  const s=document.getElementById('wishSignEl');if(s)s.textContent=wishData.sign;
+}
+
+function loadTabsData(){
+  let saved={};
+  try{saved=JSON.parse(safeStorage.getItem('mu_tabsdata')||'{}');}catch(e){saved={};}
+  storyTimeline=(saved.story&&saved.story.length)?saved.story:JSON.parse(JSON.stringify(defaultStoryTimeline));
+  namesData=(saved.names&&saved.names.length)?saved.names:JSON.parse(JSON.stringify(defaultNamesData));
+  reasonsData=(saved.reasons&&saved.reasons.length)?saved.reasons:JSON.parse(JSON.stringify(defaultReasonsData));
+  songsData=saved.songs?Object.assign(JSON.parse(JSON.stringify(defaultSongsData)),saved.songs):JSON.parse(JSON.stringify(defaultSongsData));
+  if(saved.countdown)countdownData=Object.assign(countdownData,saved.countdown);
+  if(saved.wish)wishData=Object.assign(wishData,saved.wish);
+}
+function saveTabsData(){
+  safeStorage.setItem('mu_tabsdata',JSON.stringify({
+    story:storyTimeline,names:namesData,reasons:reasonsData,songs:songsData,
+    countdown:countdownData,wish:wishData
+  }));
+}
+function applyAllTabsData(){
+  renderStoryTimeline();renderNames();renderReasons();applySongsData();applyCountdownCaptions();applyWishData();
+}
+loadTabsData();
+
+/* ----- Editor builders ----- */
+function pipeTextarea(id,desc,id2,arrayToText){
+  const wrap=document.createElement('div');wrap.style.marginBottom='14px';
+  const p=document.createElement('p');p.style.cssText='font-size:11px;color:#7c4a6a;margin-bottom:6px';p.textContent=desc;
+  const ta=document.createElement('textarea');ta.className='e-textarea';ta.id=id2;ta.style.minHeight='140px';ta.value=arrayToText;
+  wrap.appendChild(p);wrap.appendChild(ta);
+  return wrap;
+}
+function addSaveBtn(container,fn,label){
+  const b=document.createElement('button');b.className='e-save';b.textContent=label||'Save ✓';b.style.marginTop='6px';
+  b.onclick=fn;container.appendChild(b);
+}
+
+function buildStoryEditor(){
+  const ed=document.getElementById('story-editor');if(!ed)return;ed.innerHTML='';
+  ed.appendChild(pipeTextarea('story','One milestone per line: Date | Emoji | Title | Description','ed-story',
+    storyTimeline.map(s=>`${s.date} | ${s.emoji} | ${s.title} | ${s.text}`).join('\n')));
+  addSaveBtn(ed,saveStoryFromEditor,'Save Story ✓');
+}
+function saveStoryFromEditor(){
+  const lines=document.getElementById('ed-story').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(lines.length){
+    storyTimeline=lines.map(line=>{
+      const p=line.split('|').map(s=>s.trim());
+      return {date:p[0]||'',emoji:p[1]||'🩷',title:p[2]||'',text:p[3]||''};
+    });
+    renderStoryTimeline();saveTabsData();
+    alert('✅ Story updated!');
+  }
+}
+
+function buildNamesEditor(){
+  const ed=document.getElementById('names-editor');if(!ed)return;ed.innerHTML='';
+  ed.appendChild(pipeTextarea('names','One nickname per line: Emoji | Name | Description','ed-names',
+    namesData.map(n=>`${n.emoji} | ${n.name} | ${n.desc}`).join('\n')));
+  addSaveBtn(ed,saveNamesFromEditor,'Save Names ✓');
+}
+function saveNamesFromEditor(){
+  const lines=document.getElementById('ed-names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(lines.length){
+    namesData=lines.map(line=>{
+      const p=line.split('|').map(s=>s.trim());
+      return {emoji:p[0]||'🩷',name:p[1]||'',desc:p[2]||''};
+    });
+    renderNames();saveTabsData();
+    alert('✅ Names updated!');
+  }
+}
+
+function buildReasonsEditor(){
+  const ed=document.getElementById('reasons-editor');if(!ed)return;ed.innerHTML='';
+  ed.appendChild(pipeTextarea('reasons','One reason per line: Icon | Title | Description','ed-reasons',
+    reasonsData.map(r=>`${r.icon} | ${r.title} | ${r.text}`).join('\n')));
+  addSaveBtn(ed,saveReasonsFromEditor,'Save Reasons ✓');
+}
+function saveReasonsFromEditor(){
+  const lines=document.getElementById('ed-reasons').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(lines.length){
+    reasonsData=lines.map(line=>{
+      const p=line.split('|').map(s=>s.trim());
+      return {icon:p[0]||'🩷',title:p[1]||'',text:p[2]||''};
+    });
+    renderReasons();saveTabsData();
+    alert('✅ Reasons updated!');
+  }
+}
+
+function buildSongsEditor(){
+  const ed=document.getElementById('songs-editor');if(!ed)return;ed.innerHTML='';
+  const p=document.createElement('p');p.style.cssText='font-size:11px;color:#7c4a6a;margin-bottom:10px';
+  p.textContent='Paste either the full YouTube link or just the video ID for each song — both work.';
+  ed.appendChild(p);
+  ['s1','s2','s3','s4'].forEach(id=>{
+    const d=songsData[id]||{title:'',note:'',videoId:''};
+    const row=document.createElement('div');row.style.cssText='margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid rgba(196,80,122,0.12)';
+    const lbl=document.createElement('span');lbl.className='e-label';lbl.textContent=id.toUpperCase()+':';
+    const titleInp=document.createElement('input');titleInp.className='e-field';titleInp.id='ed-song-title-'+id;titleInp.placeholder='Song title';titleInp.value=d.title||'';titleInp.style.cssText='width:100%;margin:4px 0';
+    const noteInp=document.createElement('input');noteInp.className='e-field';noteInp.id='ed-song-note-'+id;noteInp.placeholder='Short note';noteInp.value=d.note||'';noteInp.style.cssText='width:100%;margin-bottom:4px';
+    const vidInp=document.createElement('input');vidInp.className='e-field';vidInp.id='ed-song-vid-'+id;vidInp.placeholder='YouTube video ID';vidInp.value=d.videoId||'';vidInp.style.cssText='width:100%';
+    row.appendChild(lbl);row.appendChild(titleInp);row.appendChild(noteInp);row.appendChild(vidInp);
+    ed.appendChild(row);
+  });
+  addSaveBtn(ed,saveSongsFromEditor,'Save Songs ✓');
+}
+function saveSongsFromEditor(){
+  ['s1','s2','s3','s4'].forEach(id=>{
+    const t=document.getElementById('ed-song-title-'+id);
+    const n=document.getElementById('ed-song-note-'+id);
+    const v=document.getElementById('ed-song-vid-'+id);
+    if(t&&n&&v){
+      songsData[id]={title:t.value.trim(),note:n.value.trim(),videoId:v.value.trim()};
+    }
+  });
+  applySongsData();saveTabsData();
+  alert('✅ Songs updated!');
+}
+
+function buildCountdownEditor(){
+  const ed=document.getElementById('countdown-editor');if(!ed)return;ed.innerHTML='';
+  const mk=(labelText,id,val,type)=>{
+    const row=document.createElement('div');row.className='e-row';
+    const lbl=document.createElement('span');lbl.className='e-label';lbl.style.minWidth='150px';lbl.textContent=labelText;
+    const inp=document.createElement('input');inp.className='e-field';inp.id=id;inp.value=val;inp.style.flex='1';
+    if(type)inp.type=type;
+    row.appendChild(lbl);row.appendChild(inp);
+    ed.appendChild(row);
+  };
+  mk('Together since (date):','ed-cd-together-date',countdownData.togetherDate,'date');
+  mk('Together caption:','ed-cd-together-cap',countdownData.togetherCaption);
+  mk('First call (date):','ed-cd-first-date',countdownData.firstDate,'date');
+  mk('First call caption:','ed-cd-first-cap',countdownData.firstCaption);
+  mk('Next birthday month (1-12):','ed-cd-bday-month',countdownData.bdayMonth);
+  mk('Next birthday day:','ed-cd-bday-day',countdownData.bdayDay);
+  mk('Birthday caption:','ed-cd-bday-cap',countdownData.bdayCaption);
+  addSaveBtn(ed,saveCountdownFromEditor,'Save Countdown ✓');
+}
+function saveCountdownFromEditor(){
+  countdownData.togetherDate=document.getElementById('ed-cd-together-date').value||countdownData.togetherDate;
+  countdownData.togetherCaption=document.getElementById('ed-cd-together-cap').value||countdownData.togetherCaption;
+  countdownData.firstDate=document.getElementById('ed-cd-first-date').value||countdownData.firstDate;
+  countdownData.firstCaption=document.getElementById('ed-cd-first-cap').value||countdownData.firstCaption;
+  countdownData.bdayMonth=parseInt(document.getElementById('ed-cd-bday-month').value,10)||countdownData.bdayMonth;
+  countdownData.bdayDay=parseInt(document.getElementById('ed-cd-bday-day').value,10)||countdownData.bdayDay;
+  countdownData.bdayCaption=document.getElementById('ed-cd-bday-cap').value||countdownData.bdayCaption;
+  applyCountdownCaptions();saveTabsData();
+  if(typeof startCountdowns==='function')startCountdowns();
+  alert('✅ Countdown updated!');
+}
+
+function buildWishEditor(){
+  const ed=document.getElementById('wish-editor');if(!ed)return;ed.innerHTML='';
+  const p1=document.createElement('p');p1.style.cssText='font-size:11px;color:#7c4a6a;margin-bottom:6px';p1.textContent='Main wish paragraph (basic HTML like <em> is OK):';
+  const ta=document.createElement('textarea');ta.className='e-textarea';ta.id='ed-wish-text';ta.style.minHeight='100px';ta.value=wishData.text;
+  const p2=document.createElement('p');p2.style.cssText='font-size:11px;color:#7c4a6a;margin:10px 0 6px';p2.textContent='Signature line:';
+  const inp=document.createElement('input');inp.className='e-field';inp.id='ed-wish-sign';inp.style.width='100%';inp.value=wishData.sign;
+  ed.appendChild(p1);ed.appendChild(ta);ed.appendChild(p2);ed.appendChild(inp);
+  addSaveBtn(ed,saveWishFromEditor,'Save Wish ✓');
+}
+function saveWishFromEditor(){
+  wishData.text=document.getElementById('ed-wish-text').value||wishData.text;
+  wishData.sign=document.getElementById('ed-wish-sign').value||wishData.sign;
+  applyWishData();saveTabsData();
+  alert('✅ Wish updated!');
+}
+
+
+/* ===== GAMES ===== */
+function openGame(id){
+  document.getElementById('modal-'+id).classList.add('open');
+  if(id==='quiz')startQuiz();
+  if(id==='memory')initMemory();
+  if(id==='scramble')startScramble();
+  if(id==='wheel')drawWheel();
+  if(id==='lyric')startLyric();
+  if(id==='thisorthat')startThisOrThat();
+  if(id==='timeline')initTimelineSort();
+}
+function closeGame(id){document.getElementById('modal-'+id).classList.remove('open');}
+
+const defaultQuestions=[
+  {q:"What day did Ibrahim first talk to Mutahara on call?",opts:["9 November 2023","9 December 2023","9 January 2024","12 May 2024"],a:1},
+  {q:"What subject was Ibrahim teaching her?",opts:["Maths","Physics","Accounting","Biology"],a:2},
+  {q:"When did Ibrahim realise he had feelings for her?",opts:["12 May 2024","9 December 2023","13 December 2024","June 2024"],a:0},
+  {q:"What happened in June 2024?",opts:["They started dating","She surprised him","She rejected him","They met in person"],a:2},
+  {q:"Where did they first meet in person?",opts:["A coffee shop","BDC Sportsfest","Library","Her birthday party"],a:1},
+  {q:"What did Ibrahim give her on his own birthday?",opts:["A cake","A ring","A flower","A letter"],a:2},
+  {q:"When did they officially get together?",opts:["14 September 2024","9 December 2023","13 December 2024","12 May 2024"],a:2},
+  {q:"Which nickname does Ibrahim use for her the MOST?",opts:["Kharboozi","Nurse","Chipkali","Sajni"],a:3}
+];
+let questions=JSON.parse(JSON.stringify(defaultQuestions));
+let qIdx=0,qScore=0,qAnswered=false;
+function startQuiz(){qIdx=0;qScore=0;qAnswered=false;document.getElementById('q-score').style.display='none';document.getElementById('q-restart').style.display='none';showQuestion();}
+function showQuestion(){
+  if(qIdx>=questions.length){endQuiz();return;}
+  const q=questions[qIdx];
+  document.getElementById('q-progress').textContent=`Question ${qIdx+1} of ${questions.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-msg').textContent='';
+  document.getElementById('q-next').style.display='none';
+  qAnswered=false;
+  const opts=document.getElementById('q-options');opts.innerHTML='';
+  q.opts.forEach((opt,i)=>{const b=document.createElement('button');b.className='gbtn';b.textContent=opt;b.style.width='100%';b.style.textAlign='left';b.onclick=()=>answerQ(i,b,q.a);opts.appendChild(b);});
+}
+function answerQ(i,btn,correct){
+  if(qAnswered)return;qAnswered=true;
+  document.querySelectorAll('#q-options .gbtn').forEach((b,idx)=>{if(idx===correct)b.classList.add('correct');});
+  if(i===correct){qScore++;btn.classList.add('correct');document.getElementById('q-msg').textContent='✅ Correct! 🩷';}
+  else{btn.classList.add('wrong');document.getElementById('q-msg').textContent='❌ Not quite! Answer is highlighted.';}
+  document.getElementById('q-next').style.display='inline-block';qIdx++;
+}
+function nextQuestion(){showQuestion();}
+function endQuiz(){
+  document.getElementById('q-text').textContent='Quiz complete! 🎉';
+  document.getElementById('q-options').innerHTML='';
+  document.getElementById('q-msg').textContent=qScore>=6?'She knows her Jahil so well! 🩷':'Keep revisiting the story! 😂';
+  document.getElementById('q-score').textContent=`${qScore} / ${questions.length}`;
+  document.getElementById('q-score').style.display='block';
+  document.getElementById('q-restart').style.display='inline-block';
+  document.getElementById('q-next').style.display='none';
+  if(qScore>=6)spawnConfetti(70,1200);
+}
+
+const defaultMemEmojis=['🩷','☕','🌸','💜','🎵','🦎','🍈','⚡'];
+let memEmojis=[...defaultMemEmojis];
+let memFlipped=[],memMatched=[],memMoves=0,memLock=false;
+function initMemory(){
+  const pairs=[...memEmojis,...memEmojis].sort(()=>Math.random()-0.5);
+  memFlipped=[];memMatched=[];memMoves=0;memLock=false;
+  document.getElementById('mem-moves').textContent='0';
+  document.getElementById('mem-msg').textContent='Flip cards to find matching pairs 💜';
+  const grid=document.getElementById('mem-grid');grid.innerHTML='';
+  pairs.forEach((em,i)=>{
+    const card=document.createElement('div');card.className='mem-card';
+    card.innerHTML=`<span class="back">🤍</span><span class="face">${em}</span>`;
+    card.dataset.val=em;card.onclick=()=>flipCard(card);grid.appendChild(card);
+  });
+}
+function flipCard(card){
+  if(memLock||card.classList.contains('flipped')||card.classList.contains('matched'))return;
+  card.classList.add('flipped');memFlipped.push(card);
+  if(memFlipped.length===2){
+    memMoves++;document.getElementById('mem-moves').textContent=memMoves;memLock=true;
+    setTimeout(()=>{
+      if(memFlipped[0].dataset.val===memFlipped[1].dataset.val){memFlipped.forEach(c=>c.classList.add('matched'));memMatched.push(...memFlipped);if(memMatched.length===16){document.getElementById('mem-msg').textContent=`All matched in ${memMoves} moves! 🎉`;spawnConfetti(60,1000);}}
+      else{memFlipped.forEach(c=>c.classList.remove('flipped'));}
+      memFlipped=[];memLock=false;
+    },850);
+  }
+}
+
+const defaultScrambleWords=[
+  {word:'SAJNI',hint:'His most-used nickname for her'},
+  {word:'KHARBOOZI',hint:'Sweet, round, and beloved 🍈'},
+  {word:'DOPAMINE',hint:'What she is to his brain ⚡'},
+  {word:'IBRAHIM',hint:'Her jahil 😄'},
+  {word:'CHIPKALI',hint:'She sticks around 🦎'},
+  {word:'COFFEE',hint:'They have it at every hour ☕'},
+  {word:'ACCOUNTING',hint:'The subject that started it all 📖'},
+  {word:'SHUTUPPP',hint:'Her favourite thing to say (3 ps!)'},
+];
+let scrambleWords=JSON.parse(JSON.stringify(defaultScrambleWords));
+let scIdx=0,scScore=0;
+function shuffle(s){return s.split('').sort(()=>Math.random()-0.5).join('');}
+function startScramble(){scIdx=0;scScore=0;document.getElementById('sc-score').textContent='0';nextScramble();}
+function nextScramble(){
+  if(scIdx>=scrambleWords.length)scIdx=0;
+  const w=scrambleWords[scIdx];let sc=shuffle(w.word);while(sc===w.word)sc=shuffle(w.word);
+  document.getElementById('sc-word').textContent=sc;
+  document.getElementById('sc-hint').textContent='Hint: '+w.hint;
+  document.getElementById('sc-input').value='';document.getElementById('sc-msg').textContent='';
+  document.getElementById('sc-input').focus();scIdx++;
+}
+function checkScramble(){
+  const inp=document.getElementById('sc-input').value.trim().toUpperCase();
+  const target=scrambleWords[scIdx-1].word;
+  if(inp===target){scScore++;document.getElementById('sc-score').textContent=scScore;document.getElementById('sc-msg').textContent='✅ Correct! 🩷';spawnConfetti(25,500);setTimeout(nextScramble,1100);}
+  else{document.getElementById('sc-msg').textContent='❌ Try again! ('+target.length+' letters)';}
+}
+
+const defaultWheelItems=['Send her a voice note in 5 different accents 😂','Sing a song of her choice 🎤','Give her a full GRWM tutorial 💄','Tell her 3 things you love about her fake dimple ✨','Send her the most embarrassing photo of yourself 📸','She gets to permanently remove one nickname from your arsenal 😬','Recreate your favourite memory together 🌸','Her choice — Ibrahim has to do whatever she dares him to 😈'];
+let wheelItems=[...defaultWheelItems];
+let spinning=false,currentAngle=0;
+function drawWheel(){
+  const canvas=document.getElementById('wheelCanvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');const cx=130,cy=130,r=120;const n=wheelItems.length;const arc=Math.PI*2/n;
+  const colors=['#3d1040','#5c1a5e','#2a0d38','#4a1552','#350f48','#621d6e','#2a0d35','#4f1860'];
+  ctx.clearRect(0,0,260,260);
+  for(let i=0;i<n;i++){
+    const start=currentAngle+arc*i;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+arc);ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='rgba(196,80,122,0.35)';ctx.lineWidth=1;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);ctx.textAlign='right';ctx.fillStyle='#f472b6';ctx.font='bold 10px Lato,sans-serif';
+    ctx.fillText(wheelItems[i].split(' ').slice(0,3).join(' ')+'…',r-6,4);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(cx,cy,16,0,Math.PI*2);ctx.fillStyle='#c4507a';ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 12px Lato';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('GO',cx,cy);
+  ctx.beginPath();ctx.moveTo(cx+r+8,cy);ctx.lineTo(cx+r-7,cy-7);ctx.lineTo(cx+r-7,cy+7);ctx.closePath();ctx.fillStyle='#f472b6';ctx.fill();
+}
+function spinWheel(){
+  if(spinning)return;spinning=true;
+  const extra=360*5+Math.random()*360;const dur=3500;const start=performance.now();const startAng=currentAngle;
+  function animate(now){
+    const t=(now-start)/dur;
+    if(t>=1){currentAngle=startAng+extra*(Math.PI/180);spinning=false;drawWheel();
+      const n=wheelItems.length;const arc=Math.PI*2/n;
+      const pointer=Math.PI*2-((currentAngle+Math.PI/2)%(Math.PI*2));
+      const idx=Math.floor(pointer/arc)%n;
+      document.getElementById('spin-result').textContent=wheelItems[idx];spawnConfetti(40,800);return;
+    }
+    currentAngle=startAng+extra*(Math.PI/180)*(1-Math.pow(1-t,4));
+    drawWheel();requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+}
+
+/* ===== FINISH THE LYRIC ===== */
+const defaultLyricData=[
+  {given:'"Dooron dooron... "',answer:'rehna na yaara',hint:'From Dooron Dooron — the line right after'},
+  {given:'"Dil nu... "',answer:'maine de diya',hint:'From Dil Nu — finish the opening line'},
+  {given:'"Sajni... "',answer:'tu hi sajni',hint:'From Sajni — the line that repeats'},
+];
+let lyricData=JSON.parse(JSON.stringify(defaultLyricData));
+let lyIdx=0,lyScore=0;
+function startLyric(){lyIdx=0;lyScore=0;document.getElementById('lyric-score').style.display='none';document.getElementById('lyric-restart').style.display='none';showLyric();}
+function showLyric(){
+  if(lyIdx>=lyricData.length){endLyric();return;}
+  const l=lyricData[lyIdx];
+  document.getElementById('lyric-progress').textContent=`Line ${lyIdx+1} of ${lyricData.length}`;
+  document.getElementById('lyric-given').textContent=l.given+'  —  '+l.hint;
+  document.getElementById('lyric-input').value='';
+  document.getElementById('lyric-msg').textContent='';
+  document.getElementById('lyric-input').focus();
+}
+function normalizeLyric(s){return s.trim().toLowerCase().replace(/[^a-z0-9 ]/g,'');}
+function checkLyric(){
+  const inp=normalizeLyric(document.getElementById('lyric-input').value);
+  const target=normalizeLyric(lyricData[lyIdx].answer);
+  if(inp&&target.includes(inp)||inp===target){
+    lyScore++;document.getElementById('lyric-msg').textContent='✅ Correct! 🎤';spawnConfetti(25,500);
+    setTimeout(nextLyric,1000);
+  } else {
+    document.getElementById('lyric-msg').textContent='❌ Not quite — try again or skip ➡️';
+  }
+}
+function nextLyric(){lyIdx++;showLyric();}
+function endLyric(){
+  document.getElementById('lyric-given').textContent='Done! 🎉';
+  document.getElementById('lyric-msg').textContent=lyScore>=2?'You really do know your songs 🩷':'Replay the playlist and try again!';
+  document.getElementById('lyric-score').textContent=`${lyScore} / ${lyricData.length}`;
+  document.getElementById('lyric-score').style.display='block';
+  document.getElementById('lyric-restart').style.display='inline-block';
+  saveBestScore('lyric',lyScore,lyricData.length);
+}
+
+/* ===== THIS OR THAT ===== */
+const defaultTotQuestions=[
+  {q:'Coffee or chai?',a:'Coffee ☕',b:'Chai 🍵'},
+  {q:'Voice note or text?',a:'Voice note 🎙️',b:'Text 💬'},
+  {q:'Morning person or night owl?',a:'Morning 🌅',b:'Night 🌙'},
+  {q:'Sweet or spicy?',a:'Sweet 🍯',b:'Spicy 🌶️'},
+  {q:'Movie night or going out?',a:'Movie night 🎬',b:'Going out 🚗'},
+  {q:'Calls or texts?',a:'Calls 📞',b:'Texts 💬'},
+  {q:'Surprise plans or planned plans?',a:'Surprises 🎁',b:'Planned 📅'},
+  {q:'Window seat or aisle seat?',a:'Window 🪟',b:'Aisle 🚶'},
+];
+let totQuestions=JSON.parse(JSON.stringify(defaultTotQuestions));
+let totIdx=0,totPicks=[];
+function startThisOrThat(){
+  totIdx=0;totPicks=[];
+  document.getElementById('tot-result').style.display='none';
+  document.getElementById('tot-question').style.display='block';
+  document.getElementById('tot-options').style.display='flex';
+  showTotQuestion();
+}
+function showTotQuestion(){
+  if(totIdx>=totQuestions.length){endThisOrThat();return;}
+  const q=totQuestions[totIdx];
+  document.getElementById('tot-progress').textContent=`${totIdx+1} of ${totQuestions.length}`;
+  document.getElementById('tot-question').textContent=q.q;
+  const opts=document.getElementById('tot-options');opts.innerHTML='';
+  [q.a,q.b].forEach(choice=>{
+    const b=document.createElement('button');b.className='gbtn';b.textContent=choice;b.style.flex='1';
+    b.onclick=()=>{totPicks.push(choice);totIdx++;showTotQuestion();};
+    opts.appendChild(b);
+  });
+}
+function endThisOrThat(){
+  document.getElementById('tot-question').style.display='none';
+  document.getElementById('tot-options').style.display='none';
+  document.getElementById('tot-result').style.display='block';
+  document.getElementById('tot-card-text').textContent='You picked: '+totPicks.join(' · ')+'. Whatever the mix, it adds up to one thing — you two, exactly as you are. 🩷';
+  spawnConfetti(40,800);
+}
+
+/* ===== TIMELINE SORT ===== */
+const defaultTimelineSortData=[
+  {id:'t1',order:1,label:'9 Dec 2023 — The First Call'},
+  {id:'t2',order:2,label:'Ramadan 2024 — The Group Chat'},
+  {id:'t3',order:3,label:'12 May 2024 — The Realisation'},
+  {id:'t4',order:4,label:'June 2024 — She Said No'},
+  {id:'t5',order:5,label:'14 Sep 2024 — Birthday Surprise'},
+  {id:'t6',order:6,label:'Nov 2024 — BDC Sportsfest'},
+  {id:'t7',order:7,label:'13 Dec 2024 — Finally, Together'},
+];
+let timelineSortData=JSON.parse(JSON.stringify(defaultTimelineSortData));
+let tlDragSrc=null;
+function initTimelineSort(){
+  const list=document.getElementById('timeline-sort-list');
+  list.innerHTML='';
+  document.getElementById('timeline-msg').textContent='';
+  const shuffled=[...timelineSortData].sort(()=>Math.random()-0.5);
+  shuffled.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='song-item';card.draggable=true;card.dataset.id=item.id;
+    card.style.cursor='grab';
+    card.innerHTML=`<span style="font-size:16px;margin-right:8px">⠿</span><span style="font-size:13px;color:#f0e0ef">${item.label}</span>`;
+    card.addEventListener('dragstart',()=>{tlDragSrc=card;card.style.opacity='0.4';});
+    card.addEventListener('dragend',()=>{card.style.opacity='1';});
+    card.addEventListener('dragover',e=>e.preventDefault());
+    card.addEventListener('drop',e=>{
+      e.preventDefault();
+      if(tlDragSrc&&tlDragSrc!==card){
+        const all=Array.from(list.children);
+        const srcIdx=all.indexOf(tlDragSrc),tgtIdx=all.indexOf(card);
+        if(srcIdx<tgtIdx)list.insertBefore(tlDragSrc,card.nextSibling);
+        else list.insertBefore(tlDragSrc,card);
+      }
+    });
+    // simple touch support: tap to move to top, for mobile users who can't drag easily
+    card.addEventListener('touchstart',()=>{tlDragSrc=card;},{passive:true});
+    list.appendChild(card);
+  });
+}
+function checkTimelineOrder(){
+  const list=document.getElementById('timeline-sort-list');
+  const ids=Array.from(list.children).map(c=>c.dataset.id);
+  const correct=ids.every((id,i)=>timelineSortData.find(d=>d.id===id).order===i+1);
+  const msg=document.getElementById('timeline-msg');
+  if(correct){
+    msg.textContent='🎉 Perfect order! That\'s exactly how it happened.';
+    msg.style.color='#7ee8a0';
+    spawnConfetti(60,1200);
+  } else {
+    msg.textContent='❌ Not quite in order yet — drag the cards and try again.';
+    msg.style.color='#f09090';
+  }
+}
+
+/* ===== GAME DATA PERSISTENCE (editable from Settings) ===== */
+function loadGamesData(){
+  let saved={};
+  try{saved=JSON.parse(safeStorage.getItem('mu_gamesdata')||'{}');}catch(e){saved={};}
+  questions=(saved.quiz&&saved.quiz.length)?saved.quiz:JSON.parse(JSON.stringify(defaultQuestions));
+  memEmojis=(saved.memory&&saved.memory.length)?saved.memory:[...defaultMemEmojis];
+  scrambleWords=(saved.scramble&&saved.scramble.length)?saved.scramble:JSON.parse(JSON.stringify(defaultScrambleWords));
+  wheelItems=(saved.wheel&&saved.wheel.length)?saved.wheel:[...defaultWheelItems];
+  lyricData=(saved.lyric&&saved.lyric.length)?saved.lyric:JSON.parse(JSON.stringify(defaultLyricData));
+  totQuestions=(saved.tot&&saved.tot.length)?saved.tot:JSON.parse(JSON.stringify(defaultTotQuestions));
+  timelineSortData=(saved.timeline&&saved.timeline.length)?saved.timeline:JSON.parse(JSON.stringify(defaultTimelineSortData));
+}
+function saveGamesData(){
+  safeStorage.setItem('mu_gamesdata',JSON.stringify({
+    quiz:questions,memory:memEmojis,scramble:scrambleWords,wheel:wheelItems,
+    lyric:lyricData,tot:totQuestions,timeline:timelineSortData
+  }));
+}
+loadGamesData();
+
+/* ===== BEST SCORE TRACKING (shared across games) ===== */
+let bestScores=JSON.parse(safeStorage.getItem('mu_bestscores')||'{}');
+function saveBestScore(game,score,total){
+  if(!bestScores[game]||score>bestScores[game].score){
+    bestScores[game]={score,total};
+    safeStorage.setItem('mu_bestscores',JSON.stringify(bestScores));
+  }
+}
+
+
+let ambientCtx=null,ambientNodes=[],ambientPlaying=false,ambientMasterGain=null;
+function buildAmbientChord(ctx,master,freqs,startDelay){
+  // A soft layered pad: detuned sine + triangle oscillators per note, slow filtered, slow LFO swell
+  const filter=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=900;filter.Q.value=0.3;
+  filter.connect(master);
+  freqs.forEach((f,i)=>{
+    const osc1=ctx.createOscillator();osc1.type='sine';osc1.frequency.value=f;
+    const osc2=ctx.createOscillator();osc2.type='triangle';osc2.frequency.value=f*1.003; // slight detune for warmth
+    const g=ctx.createGain();g.gain.value=0;
+    osc1.connect(g);osc2.connect(g);g.connect(filter);
+    osc1.start();osc2.start();
+    // slow swell in, hold, swell out per chord cycle
+    const now=ctx.currentTime+startDelay;
+    const peak=0.05/Math.sqrt(freqs.length);
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(peak,now+4);
+    g.gain.linearRampToValueAtTime(peak*0.85,now+10);
+    g.gain.linearRampToValueAtTime(0,now+16);
+    ambientNodes.push(osc1,osc2,g);
+  });
+  // gentle LFO drifting the filter cutoff for a "breathing" pad feel
+  const lfo=ctx.createOscillator();lfo.type='sine';lfo.frequency.value=0.07;
+  const lfoGain=ctx.createGain();lfoGain.gain.value=160;
+  lfo.connect(lfoGain);lfoGain.connect(filter.frequency);
+  lfo.start();
+  ambientNodes.push(lfo,lfoGain,filter);
+}
+const ambientProgression=[
+  [220.00,277.18,329.63],   // A minor-ish (A3, C#4≈Db, E4) -- soft, warm
+  [196.00,246.94,293.66],   // G major-ish
+  [174.61,220.00,261.63],   // F major-ish
+  [196.00,233.08,293.66],   // G minor-ish
+];
+let ambientCycleTimer=null;
+function scheduleAmbientCycle(){
+  if(!ambientCtx)return;
+  const chordDur=16; // seconds per chord, matches the swell envelope above
+  ambientProgression.forEach((chord,i)=>{
+    buildAmbientChord(ambientCtx,ambientMasterGain,chord,i*chordDur);
+  });
+  const totalDur=ambientProgression.length*chordDur;
+  ambientCycleTimer=setTimeout(()=>{
+    cleanupAmbientNodes();
+    if(ambientPlaying)scheduleAmbientCycle();
+  },totalDur*1000);
+}
+function cleanupAmbientNodes(){
+  ambientNodes.forEach(n=>{try{n.stop&&n.stop();}catch(e){}try{n.disconnect&&n.disconnect();}catch(e){}});
+  ambientNodes=[];
+}
+function syncAmbientUI(){
+  const gIcon=document.getElementById('global-ambient-icon');
+  const gBtn=document.getElementById('global-ambient-toggle');
+  const sBtn=document.getElementById('ambient-toggle-btn');
+  if(ambientPlaying){
+    if(gIcon)gIcon.textContent='🎶';
+    if(gBtn)gBtn.classList.add('playing');
+    if(sBtn)sBtn.textContent='🌙 Pause Soft Ambience';
+  } else {
+    if(gIcon)gIcon.textContent='🌙';
+    if(gBtn)gBtn.classList.remove('playing');
+    if(sBtn)sBtn.textContent='🌙 Play Soft Ambience';
+  }
+}
+function toggleAmbient(){
+  if(!ambientPlaying){
+    if(!ambientCtx){
+      ambientCtx=new (window.AudioContext||window.webkitAudioContext)();
+      ambientMasterGain=ambientCtx.createGain();
+      ambientMasterGain.gain.value=0.9;
+      ambientMasterGain.connect(ambientCtx.destination);
+    }
+    if(ambientCtx.state==='suspended')ambientCtx.resume();
+    ambientPlaying=true;
+    scheduleAmbientCycle();
+  } else {
+    ambientPlaying=false;
+    if(ambientCycleTimer)clearTimeout(ambientCycleTimer);
+    cleanupAmbientNodes();
+  }
+  syncAmbientUI();
+}
+
+/* ===== SONGS (simple, robust in-page player — plain iframe embed, no JS API) ===== */
+const songData={
+  s1:{videoId:'LV_wiOhO40Q',title:'Dooron Dooron'},
+  s2:{videoId:'p2EdDiiVHh4',title:'Dil Nu'},
+  s3:{videoId:'j7BqbnHD3bE',title:'Sajni'}
+};
+let currentSong=null;
+
+function extractYouTubeId(input){
+  if(!input)return '';
+  input=input.trim();
+  // already looks like a bare 11-char video id
+  if(/^[a-zA-Z0-9_-]{10,12}$/.test(input))return input;
+  const patterns=[
+    /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{10,12})/
+  ];
+  for(const p of patterns){
+    const m=input.match(p);
+    if(m)return m[1];
+  }
+  return input;
+}
+
+function openSong(id){
+  if(id==='s4'&&!songData.s4){
+    alert('Set this song\'s YouTube link in Edit Mode first 🎵');
+    return;
+  }
+  if(!songData[id]||!songData[id].videoId){
+    alert('Set this song\'s YouTube link in Edit Mode first 🎵');
+    return;
+  }
+  const bar=document.getElementById('now-playing-bar');
+  const titleEl=document.getElementById('now-playing-title');
+  const mount=document.getElementById('yt-player-mount');
+  ['s1','s2','s3','s4'].forEach(s=>{const b=document.getElementById('btn-'+s);if(b)b.textContent=(s===id)?'⏸':'▶';});
+  currentSong=id;
+  titleEl.textContent=songData[id].title;
+  bar.style.display='block';
+  mount.innerHTML=`<iframe width="100%" height="100%" style="display:block;border:0" src="https://www.youtube.com/embed/${songData[id].videoId}?autoplay=1&playsinline=1&rel=0" title="${songData[id].title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  const fallback=document.getElementById('now-playing-fallback');
+  if(fallback)fallback.href='https://www.youtube.com/watch?v='+songData[id].videoId;
+  if(typeof bar.scrollIntoView==='function')bar.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function seekSong(evt,id){ /* no-op: native YouTube controls handle seeking now */ }
+
+/* ===== COUNTDOWNS ===== */
+function timeSince(d){const now=new Date(),then=new Date(d),diff=now-then;return{d:Math.floor(diff/86400000),h:Math.floor((diff%86400000)/3600000),m:Math.floor((diff%3600000)/60000),s:Math.floor((diff%60000)/1000)};}
+function timeUntilBday(){
+  const now=new Date();
+  const mo=(countdownData.bdayMonth||7)-1,dy=countdownData.bdayDay||13;
+  let bday=new Date(now.getFullYear(),mo,dy);
+  if(now>=bday)bday=new Date(now.getFullYear()+1,mo,dy);
+  const diff=bday-now;
+  return{d:Math.floor(diff/86400000),h:Math.floor((diff%86400000)/3600000),m:Math.floor((diff%3600000)/60000),s:Math.floor((diff%60000)/1000)};
+}
+function renderCD(id,obj){
+  const el=document.getElementById(id);if(!el)return;
+  const labels=['Days','Hours','Mins','Secs'],vals=[obj.d,obj.h,obj.m,obj.s];
+  el.innerHTML=labels.map((l,i)=>`<div class="cd-block"><span class="cd-num">${vals[i]}</span><span class="cd-lbl">${l}</span></div>`).join('');
+}
+let cdInt=null;
+function startCountdowns(){
+  if(cdInt)clearInterval(cdInt);
+  function update(){renderCD('cd-together',timeSince(countdownData.togetherDate));renderCD('cd-first',timeSince(countdownData.firstDate));renderCD('cd-bday',timeUntilBday());}
+  update();cdInt=setInterval(update,1000);
+}
+
+/* Init unlock hints */
+TABS.forEach(tab=>{
+  const hintEl=document.getElementById('hint-'+tab);
+  if(hintEl)hintEl.textContent=unlocks[tab]?.hint||defaultUnlocks[tab].hint;
+  if(isUnlocked(tab)){
+    const un=document.getElementById('unlock-'+tab);
+    const co=document.getElementById('content-'+tab);
+    if(un)un.style.display='none';
+    if(co)co.style.display='block';
+  }
+});
+updateNavLocks();
+applyCardText();
+applyAllTabsData();
+
+// Love toast messages
+const defaultLoveToasts=[
+  "did you know he smiles every time your name pops up? 🩷",
+  "you are literally someone's favourite person on this planet ✨",
+  "the accounting lesson that started it all... fate was cooking 📖",
+  "his dopamine source, now and always ⚡",
+  "shutuppp — but never actually, please 🩷",
+  "your fake dimple is his favourite thing. fight him on it. 💫",
+  "he stayed. even when it was hard. that's love. 🌸",
+  "coffee at every hour, and always with you in mind ☕",
+];
+let loveToasts=JSON.parse(JSON.stringify(defaultLoveToasts));
+function loadLoveToasts(){
+  try{
+    const saved=JSON.parse(safeStorage.getItem('mu_lovetoasts')||'null');
+    if(saved&&Array.isArray(saved)&&saved.length)loveToasts=saved;
+  }catch(e){}
+}
+function saveLoveToastsData(){safeStorage.setItem('mu_lovetoasts',JSON.stringify(loveToasts));}
+loadLoveToasts();
+function buildLoveToastsEditor(){
+  const ed=document.getElementById('lovetoasts-editor');if(!ed)return;ed.innerHTML='';
+  ed.appendChild(pipeTextarea('lovetoasts','One pop-up message per line — these appear randomly in the bottom-right corner every ~12 seconds while she browses the site.','ed-lovetoasts',
+    loveToasts.join('\n')));
+  addSaveBtn(ed,saveLoveToastsFromEditor,'Save Love Notes ✓');
+}
+function saveLoveToastsFromEditor(){
+  const ta=document.getElementById('ed-lovetoasts');
+  if(!ta)return;
+  const lines=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(lines.length){
+    loveToasts=lines;
+    toastIdx=0;
+    saveLoveToastsData();
+    alert('✅ Love notes updated! New ones will start showing right away 🩷');
+  } else {
+    alert('⚠️ Add at least one message before saving.');
+  }
+}
+let toastIdx=0;
+function showLoveToast(){
+  const toast=document.getElementById('love-toast');
+  const msg=document.getElementById('love-toast-msg');
+  msg.textContent='"'+loveToasts[toastIdx%loveToasts.length]+'"';
+  toastIdx++;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),5000);
+}
+setInterval(showLoveToast,12000);
+setTimeout(showLoveToast,3500);
+
+// Heart tooltip on big heart
+const heartWrap=document.getElementById('heartWrap');
+const heartTooltip=document.getElementById('heartTooltip');
+const tooltipMessages=[
+  "that's what you do to him, every single day 🩷",
+  "his heart literally does this when you text back 💓",
+  "BOOM. that's the sound of feelings 🩷",
+  "one tap = his whole day made ✨",
+  "scientific fact: you are his dopamine source ⚡",
+];
+let tipIdx=0;
+if(heartWrap){
+  heartWrap.addEventListener('mouseenter',()=>{
+    heartTooltip.textContent=tooltipMessages[tipIdx%tooltipMessages.length];
+    tipIdx++;
+    heartTooltip.classList.add('show');
+  });
+  heartWrap.addEventListener('mouseleave',()=>{heartTooltip.classList.remove('show');});
+  heartWrap.addEventListener('click',()=>{
+    heartTooltip.textContent=tooltipMessages[tipIdx%tooltipMessages.length];
+    tipIdx++;
+    heartTooltip.classList.add('show');
+    spawnConfetti(20,600);
+    setTimeout(()=>heartTooltip.classList.remove('show'),2000);
+  });
+}
+
+// Star cursor trail
+const starEmojis=['✨','🌸','💫','⭐','🩷','💕','🌙'];
+let lastTrail=0;
+document.addEventListener('mousemove',e=>{
+  const now=Date.now();
+  if(now-lastTrail<80)return;
+  lastTrail=now;
+  const s=document.createElement('div');
+  s.className='star-trail';
+  s.textContent=starEmojis[Math.floor(Math.random()*starEmojis.length)];
+  s.style.cssText=`left:${e.clientX-8}px;top:${e.clientY-8}px;position:fixed;`;
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),800);
+});
+
+// Click anywhere = floating heart
+document.addEventListener('click',e=>{
+  if(e.target.tagName==='BUTTON'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  const h=document.createElement('div');
+  h.className='click-heart';
+  h.textContent=['🩷','💕','💗','💓'][Math.floor(Math.random()*4)];
+  h.style.cssText=`left:${e.clientX-12}px;top:${e.clientY-12}px;`;
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1000);
+});
+
+// Hero floating sparkles
+function spawnHeroSparkle(){
+  const wrap=document.querySelector('#p-hero>div');
+  if(!wrap||!document.getElementById('p-hero').classList.contains('active'))return;
+  const sp=document.createElement('div');
+  sp.className='hero-sparkle';
+  sp.textContent=['✨','🌸','💫','⭐'][Math.floor(Math.random()*4)];
+  sp.style.cssText=`left:${10+Math.random()*80}%;top:${20+Math.random()*60}%;position:absolute;animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*2}s;pointer-events:none;z-index:0;`;
+  wrap.style.position='relative';
+  wrap.appendChild(sp);
+  setTimeout(()=>sp.remove(),7000);
+}
+setInterval(spawnHeroSparkle,900);
+
+// Letter reactions
+const reactCounts={};
+function reactLetter(btn,emoji){
+  if(!reactCounts[emoji])reactCounts[emoji]=0;
+  reactCounts[emoji]++;
+  btn.querySelector('.react-count').textContent=reactCounts[emoji];
+  btn.classList.remove('popped');
+  void btn.offsetWidth;
+  btn.classList.add('popped');
+  for(let i=0;i<8;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='click-heart';
+      const rect=btn.getBoundingClientRect();
+      p.textContent=emoji;
+      p.style.cssText=`left:${rect.left+rect.width/2-10+Math.random()*40-20}px;top:${rect.top-10}px;font-size:18px;`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),1000);
+    },i*60);
+  }
+}
+
+</script>
